@@ -13,6 +13,9 @@ inductive RuleId
   | phaseSSquareZ
   | hadamardInvolution
   | controlledSwapInvolution
+  | rotationXInverse
+  | rotationYInverse
+  | rotationZInverse
 deriving DecidableEq, Repr
 
 def RuleId.stableName : RuleId → String
@@ -24,6 +27,9 @@ def RuleId.stableName : RuleId → String
   | .phaseSSquareZ => "phase.s.square-z"
   | .hadamardInvolution => "hadamard.involution"
   | .controlledSwapInvolution => "controlled-swap.involution"
+  | .rotationXInverse => "rotation.rx.inverse"
+  | .rotationYInverse => "rotation.ry.inverse"
+  | .rotationZInverse => "rotation.rz.inverse"
 
 /-- Rule versions are independent of Lean declaration names. -/
 def RuleId.version (_ : RuleId) : Nat := 1
@@ -62,6 +68,24 @@ def phaseSSquareZRule : RuleDescriptor :=
 
 def hadamardInvolutionRule : RuleDescriptor :=
   ⟨.hadamardInvolution, 1, .exactOperator, "Quosep.QProof.hadamardInvolutionRule_sound", "Quosep.QProof.hadamardInvolutionRule_qci_embedded_context", "Quosep.QProof.hadamardInvolutionRule_qci_controlled_embedded_context", True⟩
+
+def rotationXInverseRule : RuleDescriptor :=
+  ⟨.rotationXInverse, 1, .exactOperator,
+    "Quosep.QProof.rotationXInverseRule_sound_both_orders",
+    "Quosep.QProof.rotationXInverseRule_qci_context_both_orders",
+    "Quosep.QProof.rotationXInverseRule_qci_context_both_orders", True⟩
+
+def rotationYInverseRule : RuleDescriptor :=
+  ⟨.rotationYInverse, 1, .exactOperator,
+    "Quosep.QProof.rotationYInverseRule_sound_both_orders",
+    "Quosep.QProof.rotationYInverseRule_qci_context_both_orders",
+    "Quosep.QProof.rotationYInverseRule_qci_context_both_orders", True⟩
+
+def rotationZInverseRule : RuleDescriptor :=
+  ⟨.rotationZInverse, 1, .exactOperator,
+    "Quosep.QProof.rotationZInverseRule_sound_both_orders",
+    "Quosep.QProof.rotationZInverseRule_qci_context_both_orders",
+    "Quosep.QProof.rotationZInverseRule_qci_context_both_orders", True⟩
 
 /-- Controlled-SWAP cancellation is a separate multi-qubit rule family.
 Its runtime preconditions are structural and cannot be represented by the
@@ -123,6 +147,36 @@ theorem controlledSwapInvolutionRule_sound {n : Nat}
     applyControlledSWAP left right controls
       (applyControlledSWAP left right controls state) = state :=
   applyControlledSWAP_involution left right controls state distinct disjoint
+
+/-- Rx(theta) followed by Rx(-theta) is exactly the identity operator. -/
+theorem rotationXInverseRule_sound_both_orders (angle : ℝ) :
+    (ExactOperatorEq
+      (Matrix2.mul (Matrix2.rotationX (-angle)) (Matrix2.rotationX angle))
+      Matrix2.identity) ∧
+    (ExactOperatorEq
+      (Matrix2.mul (Matrix2.rotationX angle) (Matrix2.rotationX (-angle)))
+      Matrix2.identity) :=
+  ⟨Matrix2.rotationX_neg_mul angle, Matrix2.rotationX_mul_neg angle⟩
+
+/-- Ry(theta) followed by Ry(-theta) is exactly the identity operator. -/
+theorem rotationYInverseRule_sound_both_orders (angle : ℝ) :
+    (ExactOperatorEq
+      (Matrix2.mul (Matrix2.rotationY (-angle)) (Matrix2.rotationY angle))
+      Matrix2.identity) ∧
+    (ExactOperatorEq
+      (Matrix2.mul (Matrix2.rotationY angle) (Matrix2.rotationY (-angle)))
+      Matrix2.identity) :=
+  ⟨Matrix2.rotationY_neg_mul angle, Matrix2.rotationY_mul_neg angle⟩
+
+/-- Rz(theta) followed by Rz(-theta) is exactly the identity operator. -/
+theorem rotationZInverseRule_sound_both_orders (angle : ℝ) :
+    (ExactOperatorEq
+      (Matrix2.mul (Matrix2.rotationZ (-angle)) (Matrix2.rotationZ angle))
+      Matrix2.identity) ∧
+    (ExactOperatorEq
+      (Matrix2.mul (Matrix2.rotationZ angle) (Matrix2.rotationZ (-angle)))
+      Matrix2.identity) :=
+  ⟨Matrix2.rotationZ_neg_mul angle, Matrix2.rotationZ_mul_neg angle⟩
 
 /-- Controlled-SWAP cancellation remains valid under arbitrary preceding
 and following quantum-state transformations, not only SWAP-only sequences. -/
@@ -409,9 +463,55 @@ theorem hadamardInvolutionRule_qci_controlled_embedded_context {n : Nat}
     (by simpa [QciSingleQubitGate.operator] using Matrix2.hadamard_sq)
     before after initial
 
+
+/-- Both Rx inverse orders preserve arbitrary contexts with identical controls. -/
+theorem rotationXInverseRule_qci_context_both_orders {n : Nat}
+    (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (angle : ℝ) (before after : QubitState n → QubitState n)
+    (initial : QubitState n) :
+    (after (applyControlledEmbedded (Matrix2.rotationX (-angle)) qubit controls
+      (applyControlledEmbedded (Matrix2.rotationX angle) qubit controls (before initial))) =
+      after (applyControlledEmbedded Matrix2.identity qubit controls (before initial))) ∧
+    (after (applyControlledEmbedded (Matrix2.rotationX angle) qubit controls
+      (applyControlledEmbedded (Matrix2.rotationX (-angle)) qubit controls (before initial))) =
+      after (applyControlledEmbedded Matrix2.identity qubit controls (before initial))) :=
+  ⟨qciRotationInversePair_context .Rx qubit controls disjoint angle before after initial,
+   qciRotationInversePair_context_reverse .Rx qubit controls disjoint angle before after initial⟩
+
+/-- Both Ry inverse orders preserve arbitrary contexts with identical controls. -/
+theorem rotationYInverseRule_qci_context_both_orders {n : Nat}
+    (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (angle : ℝ) (before after : QubitState n → QubitState n)
+    (initial : QubitState n) :
+    (after (applyControlledEmbedded (Matrix2.rotationY (-angle)) qubit controls
+      (applyControlledEmbedded (Matrix2.rotationY angle) qubit controls (before initial))) =
+      after (applyControlledEmbedded Matrix2.identity qubit controls (before initial))) ∧
+    (after (applyControlledEmbedded (Matrix2.rotationY angle) qubit controls
+      (applyControlledEmbedded (Matrix2.rotationY (-angle)) qubit controls (before initial))) =
+      after (applyControlledEmbedded Matrix2.identity qubit controls (before initial))) :=
+  ⟨qciRotationInversePair_context .Ry qubit controls disjoint angle before after initial,
+   qciRotationInversePair_context_reverse .Ry qubit controls disjoint angle before after initial⟩
+
+/-- Both Rz inverse orders preserve arbitrary contexts with identical controls. -/
+theorem rotationZInverseRule_qci_context_both_orders {n : Nat}
+    (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (angle : ℝ) (before after : QubitState n → QubitState n)
+    (initial : QubitState n) :
+    (after (applyControlledEmbedded (Matrix2.rotationZ (-angle)) qubit controls
+      (applyControlledEmbedded (Matrix2.rotationZ angle) qubit controls (before initial))) =
+      after (applyControlledEmbedded Matrix2.identity qubit controls (before initial))) ∧
+    (after (applyControlledEmbedded (Matrix2.rotationZ angle) qubit controls
+      (applyControlledEmbedded (Matrix2.rotationZ (-angle)) qubit controls (before initial))) =
+      after (applyControlledEmbedded Matrix2.identity qubit controls (before initial))) :=
+  ⟨qciRotationInversePair_context .Rz qubit controls disjoint angle before after initial,
+   qciRotationInversePair_context_reverse .Rz qubit controls disjoint angle before after initial⟩
+
 def ruleDescriptors : List RuleDescriptor :=
   [pauliXRule, pauliYRule, pauliZRule, phaseSAdjointInverseRule,
-   phaseTAdjointInverseRule, phaseSSquareZRule, hadamardInvolutionRule]
+   phaseTAdjointInverseRule, phaseSSquareZRule, hadamardInvolutionRule, rotationXInverseRule, rotationYInverseRule, rotationZInverseRule]
 
 end Quosep.QProof
 
