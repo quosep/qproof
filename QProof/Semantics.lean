@@ -478,6 +478,86 @@ theorem applyControlledEmbedded_mul {n : Nat}
       congrFun (applyEmbedded_mul left right target state) output
   · simp [applyControlledEmbedded, active]
 
+/-- The three parameterized QCI single-qubit rotation axes. -/
+inductive QciRotationAxis
+  | Rx
+  | Ry
+  | Rz
+  deriving DecidableEq, Repr
+
+/-- Exact real-angle matrix semantics for QCI Rx/Ry/Rz gates. -/
+noncomputable def QciRotationAxis.operator :
+    QciRotationAxis → ℝ → Matrix2
+  | .Rx, angle => Matrix2.rotationX angle
+  | .Ry, angle => Matrix2.rotationY angle
+  | .Rz, angle => Matrix2.rotationZ angle
+
+/-- Applying a rotation and then its negative-angle inverse gives identity. -/
+theorem QciRotationAxis.inverse_operator (axis : QciRotationAxis)
+    (angle : ℝ) :
+    Matrix2.mul (axis.operator (-angle)) (axis.operator angle) =
+      Matrix2.identity := by
+  cases axis <;> simp [QciRotationAxis.operator,
+    Matrix2.rotationX_neg_mul, Matrix2.rotationY_neg_mul,
+    Matrix2.rotationZ_neg_mul]
+
+/-- The inverse identity also holds when the two rotation operations are reversed. -/
+theorem QciRotationAxis.inverse_operator_reverse (axis : QciRotationAxis)
+    (angle : ℝ) :
+    Matrix2.mul (axis.operator angle) (axis.operator (-angle)) =
+      Matrix2.identity := by
+  cases axis <;> simp [QciRotationAxis.operator,
+    Matrix2.rotationX_mul_neg, Matrix2.rotationY_mul_neg,
+    Matrix2.rotationZ_mul_neg]
+
+/-- A parameterized QCI rotation with positive/negative control predicates. -/
+structure QciRotationOperation (n : Nat) where
+  axis : QciRotationAxis
+  qubit : Fin n
+  angle : ℝ
+  controls : List (QciControl n)
+  disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit
+
+/-- Apply one parameterized QCI rotation operation. -/
+noncomputable def applyQciRotationOperation {n : Nat}
+    (operation : QciRotationOperation n) (state : QubitState n) :
+    QubitState n :=
+  applyControlledEmbedded (operation.axis.operator operation.angle)
+    operation.qubit operation.controls state
+
+/-- A pair of inverse rotations remains equivalent to an explicit identity
+operation under arbitrary preceding and following quantum-state contexts. -/
+theorem qciRotationInversePair_context {n : Nat}
+    (axis : QciRotationAxis) (qubit : Fin n)
+    (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (angle : ℝ) (before after : QubitState n → QubitState n)
+    (initial : QubitState n) :
+    after (applyControlledEmbedded (axis.operator (-angle)) qubit controls
+      (applyControlledEmbedded (axis.operator angle) qubit controls
+        (before initial))) =
+    after (applyControlledEmbedded Matrix2.identity qubit controls
+      (before initial)) := by
+  rw [applyControlledEmbedded_mul (axis.operator (-angle))
+    (axis.operator angle) qubit controls (before initial) disjoint]
+  rw [QciRotationAxis.inverse_operator]
+  
+/-- The inverse-rotation context theorem also covers the reverse operation order. -/
+theorem qciRotationInversePair_context_reverse {n : Nat}
+    (axis : QciRotationAxis) (qubit : Fin n)
+    (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (angle : ℝ) (before after : QubitState n → QubitState n)
+    (initial : QubitState n) :
+    after (applyControlledEmbedded (axis.operator angle) qubit controls
+      (applyControlledEmbedded (axis.operator (-angle)) qubit controls
+        (before initial))) =
+    after (applyControlledEmbedded Matrix2.identity qubit controls
+      (before initial)) := by
+  rw [applyControlledEmbedded_mul (axis.operator angle)
+    (axis.operator (-angle)) qubit controls (before initial) disjoint]
+  rw [QciRotationAxis.inverse_operator_reverse]
+
 /-- A circuit operation consisting of a one-qubit gate and QCI control
 predicates. The target and controls are distinct for validated QCI input. -/
 structure QciControlledOperation (n : Nat) where
