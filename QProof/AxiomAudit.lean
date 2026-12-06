@@ -1,4 +1,5 @@
 import QProof.Rules
+import QProof.MultiQubit
 
 /-!
 This module intentionally prints the axioms used by the public v1 theorem set.
@@ -48,3 +49,8 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms Quosep.QProof.phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders
 #print axioms Quosep.QProof.phaseSSquareZRule_qci_controlled_embedded_context
 #print axioms Quosep.QProof.hadamardInvolutionRule_qci_controlled_embedded_context
+
+#print axioms Quosep.QProof.swapQubitBasis_involution
+#print axioms Quosep.QProof.applyCZ_involution
+#print axioms Quosep.QProof.applySWAP_involution
+#print axioms Quosep.QProof.QciTwoQubitGate.apply_involution
