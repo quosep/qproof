@@ -141,11 +141,14 @@ theorem complexI_square_term (s : ℝ) :
       (-(Complex.I * Complex.I)) *
         (Complex.ofReal s * Complex.ofReal s) := by ring
     _ = Complex.ofReal (s ^ 2) := by
-      simp [Complex.I_mul_I, Complex.ofReal_mul]
+      simp [Complex.I_mul_I]
+      norm_cast
+      ring
 
 theorem complexOfReal_square (s : ℝ) :
     Complex.ofReal s * Complex.ofReal s = Complex.ofReal (s ^ 2) := by
-  simp [Complex.ofReal_mul]
+  norm_cast
+  ring
 
 theorem rotationX_neg_mul (angle : ℝ) :
     mul (rotationX (-angle)) (rotationX angle) = identity := by
@@ -165,11 +168,19 @@ theorem rotationX_neg_mul (angle : ℝ) :
     rw [complexI_square_term, complexOfReal_square]
     rw [← Complex.ofReal_add, htrig]
     simp
-  · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
-      Complex.ofReal_mul, Complex.I_mul_I]
+  · change Complex.ofReal (Real.cos (-angle / 2)) *
+      (-Complex.I * Complex.ofReal (Real.sin (angle / 2))) +
+      (-Complex.I * Complex.ofReal (Real.sin (-angle / 2))) *
+      Complex.ofReal (Real.cos (angle / 2)) = 0
+    rw [hcos, hsin, Complex.ofReal_neg]
+    simp only [neg_mul, mul_neg, neg_neg]
     ring
-  · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
-      Complex.ofReal_mul, Complex.I_mul_I]
+  · change (-Complex.I * Complex.ofReal (Real.sin (-angle / 2))) *
+      Complex.ofReal (Real.cos (angle / 2)) +
+      Complex.ofReal (Real.cos (-angle / 2)) *
+      (-Complex.I * Complex.ofReal (Real.sin (angle / 2))) = 0
+    rw [hcos, hsin, Complex.ofReal_neg]
+    simp only [neg_mul, mul_neg, neg_neg]
     ring
   · change (-Complex.I * Complex.ofReal (Real.sin (-angle / 2))) *
       (-Complex.I * Complex.ofReal (Real.sin (angle / 2))) +
@@ -203,11 +214,19 @@ theorem rotationY_neg_mul (angle : ℝ) :
     rw [complexOfReal_square, complexOfReal_square]
     rw [← Complex.ofReal_add, htrig]
     simp
-  · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
-      Complex.ofReal_mul]
+  · change Complex.ofReal (Real.cos (-angle / 2)) *
+      (-Complex.ofReal (Real.sin (angle / 2))) +
+      (-Complex.ofReal (Real.sin (-angle / 2))) *
+      Complex.ofReal (Real.cos (angle / 2)) = 0
+    rw [hcos, hsin, Complex.ofReal_neg]
+    simp only [neg_mul, mul_neg, neg_neg]
     ring
-  · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
-      Complex.ofReal_mul]
+  · change Complex.ofReal (Real.sin (-angle / 2)) *
+      Complex.ofReal (Real.cos (angle / 2)) +
+      Complex.ofReal (Real.cos (-angle / 2)) *
+      Complex.ofReal (Real.sin (angle / 2)) = 0
+    rw [hcos, hsin, Complex.ofReal_neg]
+    simp only [neg_mul, mul_neg, neg_neg]
     ring
   · change Complex.ofReal (Real.sin (-angle / 2)) *
       (-Complex.ofReal (Real.sin (angle / 2))) +
@@ -226,14 +245,12 @@ theorem rotationY_mul_neg (angle : ℝ) :
 theorem rotationZ_neg_mul (angle : ℝ) :
     mul (rotationZ (-angle)) (rotationZ angle) = identity := by
   have h00 :
-      -(↑(-angle) * Complex.I) / 2 +
-        -(↑angle * Complex.I) / 2 = 0 := by
-    push_cast
+      (-(↑(-angle) * Complex.I) / 2) +
+        (-(↑angle * Complex.I) / 2) = 0 := by
     ring_nf
   have h11 :
-      (↑(-angle) * Complex.I) * (1 / 2) +
-        (Complex.I * ↑angle) * (1 / 2) = 0 := by
-    push_cast
+      (↑(-angle) * Complex.I / 2) +
+        (↑angle * Complex.I / 2) = 0 := by
     ring_nf
   refine Matrix2.extExplicit (mul (rotationZ (-angle)) (rotationZ angle)) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
