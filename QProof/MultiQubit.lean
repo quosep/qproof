@@ -17,10 +17,10 @@ theorem swapQubitBasis_involution {n : Nat} (basis : QubitBasis n)
   funext index
   by_cases hleft : index = left
   · subst index
-    simp [swapQubitBasis, Ne.symm distinct]
+    simp [swapQubitBasis, distinct]
   · by_cases hright : index = right
     · subst index
-      simp [swapQubitBasis, distinct]
+      simp [swapQubitBasis, Ne.symm distinct]
     · simp [swapQubitBasis, hleft, hright]
 
 /-- Apply the QCI CZ gate to an arbitrary n-qubit state. Its phase is
