@@ -1,4 +1,5 @@
 import QProof.Semantics
+import QProof.MultiQubit
 
 namespace Quosep.QProof
 
@@ -11,6 +12,7 @@ inductive RuleId
   | phaseTAdjointInverse
   | phaseSSquareZ
   | hadamardInvolution
+  | controlledSwapInvolution
 deriving DecidableEq, Repr
 
 def RuleId.stableName : RuleId → String
@@ -21,6 +23,7 @@ def RuleId.stableName : RuleId → String
   | .phaseTAdjointInverse => "phase.t.adjoint-inverse"
   | .phaseSSquareZ => "phase.s.square-z"
   | .hadamardInvolution => "hadamard.involution"
+  | .controlledSwapInvolution => "controlled-swap.involution"
 
 /-- Rule versions are independent of Lean declaration names. -/
 def RuleId.version (_ : RuleId) : Nat := 1
@@ -60,6 +63,22 @@ def phaseSSquareZRule : RuleDescriptor :=
 def hadamardInvolutionRule : RuleDescriptor :=
   ⟨.hadamardInvolution, 1, .exactOperator, "Quosep.QProof.hadamardInvolutionRule_sound", "Quosep.QProof.hadamardInvolutionRule_qci_embedded_context", "Quosep.QProof.hadamardInvolutionRule_qci_controlled_embedded_context", True⟩
 
+/-- Controlled-SWAP cancellation is a separate multi-qubit rule family.
+Its runtime preconditions are structural and cannot be represented by the
+single-qubit RuleDescriptor. -/
+structure ControlledRuleDescriptor where
+  id : RuleId
+  version : Nat
+  theoremRef : String
+  circuitContextTheoremRef : String
+  precondition : String
+
+def controlledSwapInvolutionRule : ControlledRuleDescriptor :=
+  ⟨.controlledSwapInvolution, 1,
+    "Quosep.QProof.controlledSwapInvolutionRule_sound",
+    "Quosep.QProof.controlledSwapInvolutionRule_qci_context",
+    "two adjacent controlled-SWAP operations with identical ordered targets and identical ordered positive/negative controls; targets distinct and controls disjoint from both targets"⟩
+
 theorem pauliXRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.pauliX Matrix2.pauliX) Matrix2.identity :=
   Matrix2.pauliX_sq
@@ -93,6 +112,27 @@ theorem phaseSSquareZRule_sound :
 theorem hadamardInvolutionRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.hadamard Matrix2.hadamard) Matrix2.identity :=
   Matrix2.hadamard_sq
+
+/-- Two identical controlled-SWAP operations are exactly the identity. -/
+theorem controlledSwapInvolutionRule_sound {n : Nat}
+    (left right : Fin n) (controls : List (QciControl n))
+    (state : QubitState n) (distinct : left ≠ right)
+    (disjoint : ∀ control, control ∈ controls →
+      control.1 ≠ left ∧ control.1 ≠ right) :
+    applyControlledSWAP left right controls
+      (applyControlledSWAP left right controls state) = state :=
+  applyControlledSWAP_involution left right controls state distinct disjoint
+
+/-- Controlled-SWAP cancellation is valid at any position in a circuit
+sequence, with arbitrary controlled-SWAP operations surrounding the pair. -/
+theorem controlledSwapInvolutionRule_qci_context {n : Nat}
+    (operation : QciControlledSWAPOperation n)
+    (before after : List (QciControlledSWAPOperation n))
+    (initial : QubitState n) :
+    applyQciControlledSWAPSequence
+      (before ++ [operation, operation] ++ after) initial =
+    applyQciControlledSWAPSequence (before ++ after) initial :=
+  qciControlledSWAP_pair_cancellation_context operation before after initial
 
 
 /-- Pauli X involution is valid in every one-qubit QCI gate context. -/
