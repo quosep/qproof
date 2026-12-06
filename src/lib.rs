@@ -101,8 +101,16 @@ const SS_DG: &[RulePattern] = &[
     },
 ];
 const TT_DG: &[RulePattern] = &[
-    RulePattern { left: GateSymbol::T, right: GateSymbol::Tdg, replacement: GateSymbol::I },
-    RulePattern { left: GateSymbol::Tdg, right: GateSymbol::T, replacement: GateSymbol::I },
+    RulePattern {
+        left: GateSymbol::T,
+        right: GateSymbol::Tdg,
+        replacement: GateSymbol::I,
+    },
+    RulePattern {
+        left: GateSymbol::Tdg,
+        right: GateSymbol::T,
+        replacement: GateSymbol::I,
+    },
 ];
 const SS: &[RulePattern] = &[RulePattern {
     left: GateSymbol::S,
@@ -185,9 +193,12 @@ pub const RULES_V1: &[RuleDescriptor] = &[
         version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.phaseTAdjointInverseRule_sound",
-        circuit_context_theorem_ref: "Quosep.QProof.phaseTAdjointInverseRule_qci_embedded_context_both_orders",
-        controlled_circuit_context_theorem_ref: "Quosep.QProof.phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders",
-        precondition: "adjacent T and Tdg gates in either order with identical controls on the same target",
+        circuit_context_theorem_ref:
+            "Quosep.QProof.phaseTAdjointInverseRule_qci_embedded_context_both_orders",
+        controlled_circuit_context_theorem_ref:
+            "Quosep.QProof.phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders",
+        precondition:
+            "adjacent T and Tdg gates in either order with identical controls on the same target",
         patterns: TT_DG,
     },
     RuleDescriptor {
@@ -234,11 +245,7 @@ mod tests {
             QciGate::Sdg => GateSymbol::Sdg,
             QciGate::T => GateSymbol::T,
             QciGate::Tdg => GateSymbol::Tdg,
-            QciGate::Rx
-            | QciGate::Ry
-            | QciGate::Rz
-            | QciGate::Cz
-            | QciGate::Swap => return None,
+            QciGate::Rx | QciGate::Ry | QciGate::Rz | QciGate::Cz | QciGate::Swap => return None,
         })
     }
 
@@ -388,8 +395,14 @@ mod tests {
             match_pattern(GateSymbol::S, GateSymbol::S).unwrap().1,
             GateSymbol::Z
         );
-        assert_eq!(match_pattern(GateSymbol::T, GateSymbol::Tdg).unwrap().1, GateSymbol::I);
-        assert_eq!(match_pattern(GateSymbol::Tdg, GateSymbol::T).unwrap().1, GateSymbol::I);
+        assert_eq!(
+            match_pattern(GateSymbol::T, GateSymbol::Tdg).unwrap().1,
+            GateSymbol::I
+        );
+        assert_eq!(
+            match_pattern(GateSymbol::Tdg, GateSymbol::T).unwrap().1,
+            GateSymbol::I
+        );
         assert!(match_pattern(GateSymbol::X, GateSymbol::Y).is_none());
         assert!(RULES_V1
             .iter()
