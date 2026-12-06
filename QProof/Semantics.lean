@@ -135,22 +135,11 @@ theorem phaseTdg_mul_phaseT : mul phaseTdg phaseT = identity := by
 set_option maxHeartbeats 1000000 in
 theorem complexI_square_term (s : ℝ) :
     (Complex.I * Complex.ofReal s) *
-      (-Complex.I * Complex.ofReal s) = Complex.ofReal (s ^ 2) := by
+      (-(Complex.I * Complex.ofReal s)) = Complex.ofReal (s ^ 2) := by
   calc
     (Complex.I * Complex.ofReal s) *
-        (-Complex.I * Complex.ofReal s) =
-      (Complex.I * -Complex.I) *
-        (Complex.ofReal s * Complex.ofReal s) := by ring
-    _ = Complex.ofReal (s ^ 2) := by
-      simp [Complex.I_mul_I, Complex.ofReal_mul]
-
-theorem complexNegI_square_term (s : ℝ) :
-    (-Complex.I * Complex.ofReal s) *
-      (Complex.I * Complex.ofReal s) = Complex.ofReal (s ^ 2) := by
-  calc
-    (-Complex.I * Complex.ofReal s) *
-        (Complex.I * Complex.ofReal s) =
-      (-Complex.I * Complex.I) *
+        (-(Complex.I * Complex.ofReal s)) =
+      (-(Complex.I * Complex.I)) *
         (Complex.ofReal s * Complex.ofReal s) := by ring
     _ = Complex.ofReal (s ^ 2) := by
       simp [Complex.I_mul_I, Complex.ofReal_mul]
