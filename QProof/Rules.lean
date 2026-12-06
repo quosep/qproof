@@ -287,9 +287,8 @@ theorem phaseTAdjointInverseRule_qci_embedded_context_both_orders
 /-- S squared equals Z in every arbitrary quantum-state context. -/
 theorem phaseSSquareZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyEmbedded Matrix2.pauliZ qubit
-      (applyEmbedded Matrix2.phaseS qubit
-        (applyEmbedded Matrix2.phaseS qubit (before initial)))) =
+    after (applyEmbedded Matrix2.phaseS qubit
+      (applyEmbedded Matrix2.phaseS qubit (before initial))) =
     after (applyEmbedded Matrix2.pauliZ qubit (before initial)) := by
   have pairPreserved :
       applyEmbedded Matrix2.phaseS qubit
@@ -389,9 +388,8 @@ theorem phaseSSquareZRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyControlledEmbedded Matrix2.pauliZ qubit controls
-      (applyControlledEmbedded Matrix2.phaseS qubit controls
-        (applyControlledEmbedded Matrix2.phaseS qubit controls (before initial)))) =
+    after (applyControlledEmbedded Matrix2.phaseS qubit controls
+      (applyControlledEmbedded Matrix2.phaseS qubit controls (before initial))) =
     after (applyControlledEmbedded Matrix2.pauliZ qubit controls (before initial)) := by
   have pairPreserved :
       applyControlledEmbedded Matrix2.phaseS qubit controls
