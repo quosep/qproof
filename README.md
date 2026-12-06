@@ -24,7 +24,13 @@ Stable rewrite identifiers, version 1 descriptors, theorem references, and the L
 
 ## Controlled-SWAP semantics
 
-`QProof/MultiQubit.lean` now defines controlled SWAP directly over arbitrary-width computational-basis states and states an exact involution theorem for two identical controlled-SWAP operations. The theorem requires distinct targets and every positive/negative control to be disjoint from both targets. This is the local semantic foundation only: an arbitrary circuit-context theorem and the corresponding versioned Rust rewrite rule are not yet exported. Lean kernel verification is pending in [CI run #95](https://github.com/quosep/qproof/actions/runs/47607878622).
+`QProof/MultiQubit.lean` defines controlled SWAP over arbitrary-width computational-basis states. The exact involution theorem covers two identical controlled-SWAP operations with distinct targets and any positive/negative control predicates disjoint from both targets.
+
+The theorem is lifted to an explicit controlled-SWAP operation-sequence model. `qciControlledSWAP_pair_cancellation_context` proves that an adjacent identical pair can be removed at any position in a sequence, even when the preceding and following controlled-SWAP operations use different targets or control predicates. This is a circuit-context theorem for the controlled-SWAP sequence model; it does not yet claim arbitrary mixed-gate QCI circuit context.
+
+The versioned Rust catalog exports `controlled-swap.involution` v1 with theorem references and structural preconditions. Its QCI matcher requires the same ordered target pair and identical ordered positive/negative controls, distinct targets, and controls disjoint from both targets. The caller must validate the enclosing QCI circuit for index bounds. Operation IDs are metadata rather than part of the quantum semantics; consumers must preserve their provenance or reject the rewrite. QOpt currently rejects candidates that would discard source operation IDs.
+
+The Lean build and axiom audit for the new context theorem passed in [CI run #101](https://github.com/quosep/qproof/actions/runs/47612745023). Rust formatting and catalog tests passed with the catalog matcher in [CI run #102](https://github.com/quosep/qproof/actions/runs/47612865646).
 
 
 ## T and Tdg phase semantics
