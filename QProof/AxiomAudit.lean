@@ -58,3 +58,9 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms Quosep.QProof.applyCZ_involution
 #print axioms Quosep.QProof.applySWAP_involution
 #print axioms Quosep.QProof.QciTwoQubitGate.apply_involution
+
+#print axioms Quosep.QProof.controlsMatch_swapQubitBasis
+#print axioms Quosep.QProof.applyControlledSWAP_involution
+#print axioms Quosep.QProof.qciControlledSWAP_pair_cancellation_context
+#print axioms Quosep.QProof.controlledSwapInvolutionRule_sound
+#print axioms Quosep.QProof.controlledSwapInvolutionRule_qci_context
