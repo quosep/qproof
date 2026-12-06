@@ -1,61 +1,69 @@
 # Quosep QProof
 
-QProof is the platform-wide formal verification foundation for Quosep. It provides machine-checked mathematical semantics, reusable lemmas, invariant statements, and versioned theorem evidence. QOpt is one consumer; QShrink, QCI, QSim/QCUDA, QPlanner, and QOrchestrator can also use its formal contracts when their mappings and preconditions are established.
+QProof is Quosep's algorithm-independent formal verification foundation. It contains mathematical gate semantics, reusable operator lemmas, circuit-context theorems, and a versioned Rust proof catalog consumed by QOpt and QShrink.
 
-## Current scope
+## Verified scope
 
-The initial single-qubit operator identities and arbitrary-width circuit-context proofs passed Lean compilation and the explicit axiom-audit policy in [run 47476612215](https://github.com/quosep/qproof/actions/runs/47476612215). The controlled-gate context extension then passed the same checks in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844): Lake compiled 6,378 jobs, and the new controlled-context theorem declarations were included in `QProof/AxiomAudit.lean`. The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
+The current Lean build, axiom audit, and Rust catalog checks passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47617686212). The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
 
-The initial Lean foundation formalizes exact single-qubit operators as 2×2 complex matrices and proves:
+The formal library includes:
 
-- Pauli X, Y, and Z are involutions.
-- S and Sdg are mutual inverses.
-- S squared is Z.
-- Hadamard squared is identity using the QCI 1.0 normalization coefficient.
-- Exact matrix equality is distinct from equality up to a unit-modulus global phase; negative identity is a concrete counterexample to the converse.
+- Pauli X/Y/Z involutions.
+- S/Sdg and T/Tdg inverse pairs in both operation orders.
+- S squared equals Z and Hadamard squared equals identity.
+- Parameterized Rx/Ry/Rz inverse pairs for arbitrary real angles, in both operation orders.
+- Arbitrary-width embeddings over computational-basis states.
+- Controlled one-qubit gates with positive/negative controls.
+- CZ, SWAP, and controlled-SWAP semantics over arbitrary-width registers.
 
-Stable rewrite identifiers, version 1 descriptors, theorem references, and the Lean-side catalog are defined in `QProof/Rules.lean`. The repository also exports a runtime-free Rust crate, `quosep-qproof-catalog`, which provides the canonical stable IDs, ordered gate patterns, replacements, theorem references, preconditions, and equivalence kinds to QOpt and QShrink. The crate has no Lean/Mathlib runtime dependency; CI checks that each exported theorem name exists in the Lean source, while the separate Lean job kernel-checks the proof declarations and axiom audit. QCI v1 gate mapping, operation-array order, and positive/negative control representation fixtures pass alongside the Lean build in [run 47480991905](https://github.com/quosep/qproof/actions/runs/47480991905). The Rust catalog test suite uses QCI only as a dev dependency. This is an initial conformance layer, not yet an exhaustive proof of the Rust-to-Lean semantic correspondence.
+Stable rule IDs, versioned descriptors, theorem references, structural preconditions, and equivalence kinds are exported by the runtime-free Rust crate `quosep-qproof-catalog`. It has no Lean/Mathlib runtime dependency. CI checks the exported theorem names against the Lean source, while the Lean job kernel-checks the proof declarations and axiom audit.
 
+## Parameterized rotation semantics
 
-## Two-qubit reference semantics
+QProof defines the standard single-qubit rotations for a real angle θ:
 
-`QProof/MultiQubit.lean` now defines QCI 1.0 CZ and SWAP over arbitrary-width computational-basis states. CZ applies the negative phase only to the `|11⟩` target state; SWAP exchanges the two target coordinates. Lean declarations prove both gates are self-inverse (with distinct SWAP targets), and the Rust catalog tests check the QCI gate/target mapping. The Lean build and axiom audit are pending in [CI run #83](https://github.com/quosep/qproof/actions/runs/47598281705). This does not yet cover controlled two-qubit gates or general tensor-product operators.
+- Rx(θ) = [[cos(θ/2), -i sin(θ/2)], [-i sin(θ/2), cos(θ/2)]]
+- Ry(θ) = [[cos(θ/2), -sin(θ/2)], [sin(θ/2), cos(θ/2)]]
+- Rz(θ) = diag(exp(-iθ/2), exp(iθ/2))
 
+For each axis, QProof proves both orders of the exact inverse identity:
 
-## Controlled-SWAP semantics
+`Raxis(-θ) Raxis(θ) = I` and `Raxis(θ) Raxis(-θ) = I`.
 
-`QProof/MultiQubit.lean` defines controlled SWAP over arbitrary-width computational-basis states. The exact involution theorem covers two identical controlled-SWAP operations with distinct targets and any positive/negative control predicates disjoint from both targets.
+The corresponding arbitrary-width and controlled-context theorems lift these local identities through arbitrary preceding and following quantum-state transformations. The theorem is over real angles; it does not assume a particular surrounding gate language.
 
-The catalog theorem `controlledSwapInvolutionRule_qci_context` lifts the local identity under arbitrary preceding and following quantum-state transformations. Its context is not restricted to a SWAP-only sequence: it is valid for any state-transforming operations before and after the pair. The lower-level `qciControlledSWAP_pair_cancellation_context` also provides a concrete controlled-SWAP-only sequence theorem.
+The Rust consumer bridge to QCI is deliberately strict. A candidate must have the same rotation axis, target, and identical ordered controls; both parameters must be finite `AngleF64Rad` values, and the second binary64 value must equal the exact IEEE-754 negation of the first. No approximate-angle tolerance is used. The finite binary64 value is interpreted as its exact binary-rational real value for this precondition; the Lean theorem itself does not model floating-point trigonometric evaluation. QSim's numerical statevector checks remain an independent implementation-level validation.
 
-The versioned Rust catalog exports `controlled-swap.involution` v1 with theorem references and structural preconditions. QProof exports the rule metadata without a runtime dependency on QCI. QOpt and QShrink implement QCI structural matching and require the same ordered target pair and identical ordered positive/negative controls, distinct targets, and controls disjoint from both targets. Both consumers may apply the rule in a valid unitary-only QCI circuit context; measurement, reset, barriers, classical bits, and feature-declared circuits remain outside the state-vector context contract. The caller validates the enclosing QCI circuit for index bounds. Operation IDs are metadata rather than part of the quantum semantics; consumers must preserve their provenance or reject the rewrite. QOpt and QShrink reject or skip candidates that would discard source operation IDs.
+The catalog exports `rotation.rx.inverse`, `rotation.ry.inverse`, and `rotation.rz.inverse` v1. QOpt and QShrink replace a matching pair with an identity operation while preserving the common control predicates. They do not yet combine arbitrary angles, commute rotations, or perform symbolic angle algebra.
 
-The arbitrary-context single-qubit and controlled-SWAP Lean declarations, build, and axiom audit passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47614882879); the Rust catalog formatting/tests passed in the same run.
+## Arbitrary-width and context semantics
 
+Computational-basis states are functions over `Fin n → Bool`. A 2×2 operator is embedded at any selected qubit. QProof proves exact matrix congruence, embedded identity action, embedded-operator composition, and rule-specific lifting through arbitrary prefix/suffix state transformations.
 
-## T and Tdg phase semantics
+The local rewrite rules remain narrowly specified: gate axis/type, target, control ordering/polarity, parameters, and operation order are checked by the consumer. The mathematical context theorem itself is generic. QOpt and QShrink conservatively bridge it to QCI only for validated unitary-only circuits: gate operations, no measurement/reset/barrier, no classical bits, and no feature declarations. QCI validation supplies index bounds and parameter validity.
 
-The QCI single-qubit formal subset now includes T and Tdg with diagonal phases `exp(±iπ/4)`. QProof adds exact inverse identities in both operation orders, arbitrary-width embedded-context theorems, controlled-context theorems for identical positive/negative controls, and the versioned Rust catalog rule `phase.t.adjoint-inverse`. The T/Tdg declarations and axiom audit passed in [CI run #110](https://github.com/quosep/qproof/actions/runs/47614117562).
+## Two-qubit and controlled-SWAP semantics
 
+`QProof/MultiQubit.lean` defines QCI 1.0 CZ and SWAP over arbitrary-width computational-basis states. CZ applies a negative phase only to the `|11⟩` target state; SWAP exchanges two distinct target coordinates. Lean proves both gates self-inverse.
 
-## Arbitrary-width semantics
+The controlled-SWAP involution theorem covers identical controlled-SWAP operations with distinct targets and any positive/negative controls disjoint from both targets. Its QCI context theorem lifts the identity through arbitrary preceding and following state transformations. QOpt and QShrink require identical ordered target pairs and identical ordered controls, and use the same unitary-only QCI context restriction.
 
-Computational-basis states are functions over `Fin n → Bool`. A 2×2 operator is applied at any selected qubit by summing over that bit's two possible input values. Verified lemmas cover exact-matrix congruence, the embedded identity action, embedded-operator composition, sequence concatenation, and lifting each v1 adjacent-pair rewrite through arbitrary preceding/following operations.
+## Phase-gate semantics
 
-The six v1 rewrites are proven in arbitrary-width contexts for both:
-- circuits composed of uncontrolled, parameter-free I/X/Y/Z/H/S/Sdg single-qubit gates;
-- circuits composed of the same single-qubit gate subset where each operation may have positive or negative controls, provided every control is disjoint from that operation's target.
+T and Tdg use diagonal phases `exp(±iπ/4)`. QProof proves both inverse orders, arbitrary-width embedded-context theorems, and controlled-context theorems for identical positive/negative controls. The S/Sdg rule also covers both operation orders.
 
-For controlled rewrites, the two adjacent gates must use the same target and identical ordered control predicates. The proof includes both S/Sdg orders. The controlled context theorem permits arbitrary supported controlled or uncontrolled operations before and after the rewritten pair. QCI validation supplies the target/control disjointness precondition.
+## Limitations
 
-The controlled semantics and six rule-specific controlled-context theorems passed Lean build and axiom audit in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844). The build compiled 6,378 Lake jobs. The audit explicitly prints the six new controlled-context theorem dependencies, all within the accepted axiom set.
-
-This is not a proof of arbitrary circuit equivalence. Arbitrary-angle rotations, controlled two-qubit gates, general tensor-product operators, measurement, reset, noise, and dynamic classical control remain outside this formalized subset.
+- The current catalog does not prove arbitrary circuit equivalence, gate commutation, or gate reordering.
+- It does not yet formalize measurement, reset, noise, dynamic classical control, or general tensor-product operators.
+- Rotation rules only cancel exact opposite-angle pairs; they do not combine `Rz(a)` and `Rz(b)` into `Rz(a+b)`.
+- The Rust QCI matcher is a strict structural bridge, not a complete formal proof of the Rust simulator's floating-point implementation.
+- Operation IDs are metadata rather than quantum semantics; consumers must preserve provenance or reject rewrites that would discard IDs.
 
 ## Toolchain and dependencies
 
-- Lean 4.36.0 (lean-toolchain)
-- Mathlib4 pinned to commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+- Lean 4.36.0 (`lean-toolchain`)
+- Mathlib4 pinned to commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`
 - The QProof library has no runtime dependency on QCI or QSim.
 
 ## Build
@@ -67,4 +75,4 @@ cargo fmt --all -- --check
 cargo test --all-targets
 ```
 
-The Lean kernel checks the proof terms produced by tactics. Do not use sorry, admit, new axioms, or unchecked native evaluation as proof substitutes.
+The Lean kernel checks the proof terms produced by tactics. Do not use `sorry`, `admit`, new axioms, or unchecked native evaluation as proof substitutes.
