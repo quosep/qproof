@@ -141,12 +141,14 @@ theorem complexI_square_term (s : ℝ) :
         (Complex.ofReal s * Complex.ofReal s) := by ring
     _ = Complex.ofReal (s ^ 2) := by
       simp [Complex.I_mul_I]
-      norm_cast
+      rw [← Complex.ofReal_mul]
+      congr 1
       ring
 
 theorem complexOfReal_square (s : ℝ) :
     Complex.ofReal s * Complex.ofReal s = Complex.ofReal (s ^ 2) := by
-  norm_cast
+  rw [← Complex.ofReal_mul]
+  congr 1
   ring
 
 theorem rotationX_neg_mul (angle : ℝ) :
@@ -155,8 +157,9 @@ theorem rotationX_neg_mul (angle : ℝ) :
     rw [neg_div, Real.cos_neg]
   have hsin : Real.sin (-angle / 2) = -Real.sin (angle / 2) := by
     rw [neg_div, Real.sin_neg]
-  have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
-    Real.cos_sq_add_sin_sq (angle / 2)
+  have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 := by
+    rw [add_comm]
+    exact Real.sin_sq_add_cos_sq (angle / 2)
   refine Matrix2.extExplicit (mul (rotationX (-angle)) (rotationX angle)) identity ?_ ?_ ?_ ?_
   · change Complex.ofReal (Real.cos (-angle / 2)) *
       Complex.ofReal (Real.cos (angle / 2)) +
@@ -193,7 +196,7 @@ theorem rotationX_neg_mul (angle : ℝ) :
 
 theorem rotationX_mul_neg (angle : ℝ) :
     mul (rotationX angle) (rotationX (-angle)) = identity := by
-  simpa only [neg_neg] using rotationX_neg_mul (-angle)
+  exact rotationX_neg_mul (-angle)
 
 theorem rotationY_neg_mul (angle : ℝ) :
     mul (rotationY (-angle)) (rotationY angle) = identity := by
@@ -239,32 +242,23 @@ theorem rotationY_neg_mul (angle : ℝ) :
 
 theorem rotationY_mul_neg (angle : ℝ) :
     mul (rotationY angle) (rotationY (-angle)) = identity := by
-  simpa only [neg_neg] using rotationY_neg_mul (-angle)
+  exact rotationY_neg_mul (-angle)
 
 theorem rotationZ_neg_mul (angle : ℝ) :
     mul (rotationZ (-angle)) (rotationZ angle) = identity := by
-  have h00 :
-      (↑(-angle) * Complex.I) * (-1 / 2) +
-        (Complex.I * ↑angle) * (-1 / 2) = 0 := by
-    ring_nf
-  have h11 :
-      (↑(-angle) * Complex.I) * (1 / 2) +
-        (Complex.I * ↑angle) * (1 / 2) = 0 := by
-    ring_nf
   refine Matrix2.extExplicit (mul (rotationZ (-angle)) (rotationZ angle)) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
-    rw [← Complex.exp_add, h00]
-    simp
+    rw [← Complex.exp_add]
+    convert Complex.exp_zero using 1 <;> ring_nf
   · simp [mul, rotationZ, identity]
   · simp [mul, rotationZ, identity]
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
-    rw [← Complex.exp_add, h11]
-    simp
+    rw [← Complex.exp_add]
+    convert Complex.exp_zero using 1 <;> ring_nf
 
 theorem rotationZ_mul_neg (angle : ℝ) :
     mul (rotationZ angle) (rotationZ (-angle)) = identity := by
-  simpa only [neg_neg] using rotationZ_neg_mul (-angle)
-
+  exact rotationZ_neg_mul (-angle)
 
 theorem hadamardScaled_mul_self (coefficient : ℂ) :
     mul (hadamardScaled coefficient) (hadamardScaled coefficient) =
