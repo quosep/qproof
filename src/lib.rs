@@ -17,6 +17,9 @@ pub enum RuleId {
     PhaseSSquareZ,
     HadamardInvolution,
     ControlledSwapInvolution,
+    RotationXInverse,
+    RotationYInverse,
+    RotationZInverse,
 }
 
 impl RuleId {
@@ -30,6 +33,9 @@ impl RuleId {
             Self::PhaseSSquareZ => "phase.s.square-z",
             Self::HadamardInvolution => "hadamard.involution",
             Self::ControlledSwapInvolution => "controlled-swap.involution",
+            Self::RotationXInverse => "rotation.rx.inverse",
+            Self::RotationYInverse => "rotation.ry.inverse",
+            Self::RotationZInverse => "rotation.rz.inverse",
         }
     }
 }
@@ -45,6 +51,9 @@ pub enum GateSymbol {
     Sdg,
     T,
     Tdg,
+    Rx,
+    Ry,
+    Rz,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -137,6 +146,21 @@ const SS: &[RulePattern] = &[RulePattern {
     left: GateSymbol::S,
     right: GateSymbol::S,
     replacement: GateSymbol::Z,
+}];
+const RX_INVERSE: &[RulePattern] = &[RulePattern {
+    left: GateSymbol::Rx,
+    right: GateSymbol::Rx,
+    replacement: GateSymbol::I,
+}];
+const RY_INVERSE: &[RulePattern] = &[RulePattern {
+    left: GateSymbol::Ry,
+    right: GateSymbol::Ry,
+    replacement: GateSymbol::I,
+}];
+const RZ_INVERSE: &[RulePattern] = &[RulePattern {
+    left: GateSymbol::Rz,
+    right: GateSymbol::Rz,
+    replacement: GateSymbol::I,
 }];
 const HH: &[RulePattern] = &[RulePattern {
     left: GateSymbol::H,
@@ -244,6 +268,37 @@ pub const RULES_V1: &[RuleDescriptor] = &[
         precondition: "two adjacent H gates with identical controls on the same target",
         patterns: HH,
     },
+
+    RuleDescriptor {
+        id: RuleId::RotationXInverse,
+        version: 1,
+        equivalence: EquivalenceKind::ExactOperator,
+        theorem_ref: "Quosep.QProof.rotationXInverseRule_sound_both_orders",
+        circuit_context_theorem_ref: "Quosep.QProof.rotationXInverseRule_qci_context_both_orders",
+        controlled_circuit_context_theorem_ref: "Quosep.QProof.rotationXInverseRule_qci_context_both_orders",
+        precondition: "adjacent Rx gates on the same target with identical ordered controls and exactly one finite AngleF64Rad parameter each; the angles must be exact negatives",
+        patterns: RX_INVERSE,
+    },
+    RuleDescriptor {
+        id: RuleId::RotationYInverse,
+        version: 1,
+        equivalence: EquivalenceKind::ExactOperator,
+        theorem_ref: "Quosep.QProof.rotationYInverseRule_sound_both_orders",
+        circuit_context_theorem_ref: "Quosep.QProof.rotationYInverseRule_qci_context_both_orders",
+        controlled_circuit_context_theorem_ref: "Quosep.QProof.rotationYInverseRule_qci_context_both_orders",
+        precondition: "adjacent Ry gates on the same target with identical ordered controls and exactly one finite AngleF64Rad parameter each; the angles must be exact negatives",
+        patterns: RY_INVERSE,
+    },
+    RuleDescriptor {
+        id: RuleId::RotationZInverse,
+        version: 1,
+        equivalence: EquivalenceKind::ExactOperator,
+        theorem_ref: "Quosep.QProof.rotationZInverseRule_sound_both_orders",
+        circuit_context_theorem_ref: "Quosep.QProof.rotationZInverseRule_qci_context_both_orders",
+        controlled_circuit_context_theorem_ref: "Quosep.QProof.rotationZInverseRule_qci_context_both_orders",
+        precondition: "adjacent Rz gates on the same target with identical ordered controls and exactly one finite AngleF64Rad parameter each; the angles must be exact negatives",
+        patterns: RZ_INVERSE,
+    },
 ];
 
 #[cfg(test)]
@@ -268,6 +323,38 @@ mod tests {
             QciGate::Tdg => GateSymbol::Tdg,
             QciGate::Rx | QciGate::Ry | QciGate::Rz | QciGate::Cz | QciGate::Swap => return None,
         })
+    }
+
+    #[test]
+    fn rotation_inverse_rules_have_stable_patterns_and_theorems() {
+        for (left, right, id, theorem) in [
+            (
+                GateSymbol::Rx,
+                GateSymbol::Rx,
+                RuleId::RotationXInverse,
+                "rotationXInverseRule_sound_both_orders",
+            ),
+            (
+                GateSymbol::Ry,
+                GateSymbol::Ry,
+                RuleId::RotationYInverse,
+                "rotationYInverseRule_sound_both_orders",
+            ),
+            (
+                GateSymbol::Rz,
+                GateSymbol::Rz,
+                RuleId::RotationZInverse,
+                "rotationZInverseRule_sound_both_orders",
+            ),
+        ] {
+            let (rule, replacement) = match_pattern(left, right).unwrap();
+            assert_eq!(rule.id, id);
+            assert_eq!(replacement, GateSymbol::I);
+            assert!(LEAN_RULES.contains(&format!("theorem {theorem}")));
+            assert_eq!(rule.equivalence, EquivalenceKind::ExactOperator);
+            assert!(rule.precondition.contains("AngleF64Rad"));
+            assert!(rule.precondition.contains("exact negatives"));
+        }
     }
 
     #[test]
