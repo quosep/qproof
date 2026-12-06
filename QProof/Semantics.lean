@@ -441,18 +441,17 @@ theorem qciControlledPair_context_rewrite {n : Nat}
     (left right replacement : QciSingleQubitGate)
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
     (product : Matrix2.mul right.operator left.operator = replacement.operator)
-    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
-    applyQciControlledSequence
-      (before ++ [⟨qubit, left, controls⟩, ⟨qubit, right, controls⟩] ++ after) initial =
-    applyQciControlledSequence
-      (before ++ [⟨qubit, replacement, controls⟩] ++ after) initial := by
-  apply applyQciControlledSequence_context_rewrite
-  intro state
-  change applyControlledEmbedded right.operator qubit controls
-      (applyControlledEmbedded left.operator qubit controls state) =
-    applyControlledEmbedded replacement.operator qubit controls state
-  rw [applyControlledEmbedded_mul, product]
-  exact disjoint
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
+    after (applyControlledEmbedded right.operator qubit controls
+      (applyControlledEmbedded left.operator qubit controls (before initial))) =
+    after (applyControlledEmbedded replacement.operator qubit controls (before initial)) := by
+  have pairPreserved :
+      applyControlledEmbedded right.operator qubit controls
+        (applyControlledEmbedded left.operator qubit controls (before initial)) =
+      applyControlledEmbedded replacement.operator qubit controls (before initial) := by
+    rw [applyControlledEmbedded_mul, product]
+    exact disjoint
+  exact congrArg after pairPreserved
 
 /-- A QCI 1.0 single-qubit gate placed at a concrete register position. -/
 structure QciEmbeddedOperation (n : Nat) where
@@ -507,17 +506,16 @@ The surrounding sequence may contain gates on any register positions. -/
 theorem qciEmbeddedPair_context_rewrite {n : Nat}
     (qubit : Fin n) (left right replacement : QciSingleQubitGate)
     (product : Matrix2.mul right.operator left.operator = replacement.operator)
-    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
-    applyQciEmbeddedSequence
-      (before ++ [⟨qubit, left⟩, ⟨qubit, right⟩] ++ after) initial =
-    applyQciEmbeddedSequence
-      (before ++ [⟨qubit, replacement⟩] ++ after) initial := by
-  apply applyEmbeddedSequence_context_rewrite
-  intro state
-  change applyEmbedded right.operator qubit
-      (applyEmbedded left.operator qubit state) =
-    applyEmbedded replacement.operator qubit state
-  rw [applyEmbedded_mul, product]
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
+    after (applyEmbedded right.operator qubit
+      (applyEmbedded left.operator qubit (before initial))) =
+    after (applyEmbedded replacement.operator qubit (before initial)) := by
+  have pairPreserved :
+      applyEmbedded right.operator qubit
+        (applyEmbedded left.operator qubit (before initial)) =
+      applyEmbedded replacement.operator qubit (before initial) := by
+    rw [applyEmbedded_mul, product]
+  exact congrArg after pairPreserved
 
 /-- Embedding the identity matrix at any register position leaves the
 entire n-qubit state unchanged. -/
