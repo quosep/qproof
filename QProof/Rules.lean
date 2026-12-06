@@ -126,14 +126,23 @@ theorem controlledSwapInvolutionRule_sound {n : Nat}
 
 /-- Controlled-SWAP cancellation is valid at any position in a circuit
 sequence, with arbitrary controlled-SWAP operations surrounding the pair. -/
+/-- Controlled-SWAP cancellation remains valid under arbitrary preceding
+and following quantum-state transformations, not only SWAP-only sequences. -/
 theorem controlledSwapInvolutionRule_qci_context {n : Nat}
     (operation : QciControlledSWAPOperation n)
-    (before after : List (QciControlledSWAPOperation n))
+    (before after : QubitState n → QubitState n)
     (initial : QubitState n) :
-    applyQciControlledSWAPSequence
-      (before ++ [operation, operation] ++ after) initial =
-    applyQciControlledSWAPSequence (before ++ after) initial :=
-  qciControlledSWAP_pair_cancellation_context operation before after initial
+    after (applyQciControlledSWAPOperation operation
+      (applyQciControlledSWAPOperation operation (before initial))) =
+    after (before initial) := by
+  have pairPreserved :
+      applyQciControlledSWAPOperation operation
+        (applyQciControlledSWAPOperation operation (before initial)) =
+      before initial := by
+    simpa [applyQciControlledSWAPOperation] using
+      applyControlledSWAP_involution operation.left operation.right
+        operation.controls (before initial) operation.distinct operation.disjoint
+  exact congrArg after pairPreserved
 
 
 /-- Pauli X involution is valid in every one-qubit QCI gate context. -/
@@ -214,7 +223,7 @@ theorem phaseSAdjointInverseRule_qci_context_both_orders
 
 /-- Pauli X involution preserves arbitrary-width QCI contexts. -/
 theorem pauliXRule_qci_embedded_context {n : Nat} (qubit : Fin n)
-    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     applyQciEmbeddedSequence
       (before ++ [⟨qubit, .X⟩, ⟨qubit, .X⟩] ++ after) initial =
     applyQciEmbeddedSequence
@@ -225,7 +234,7 @@ theorem pauliXRule_qci_embedded_context {n : Nat} (qubit : Fin n)
 
 /-- Pauli Y involution preserves arbitrary-width QCI contexts. -/
 theorem pauliYRule_qci_embedded_context {n : Nat} (qubit : Fin n)
-    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     applyQciEmbeddedSequence
       (before ++ [⟨qubit, .Y⟩, ⟨qubit, .Y⟩] ++ after) initial =
     applyQciEmbeddedSequence
@@ -236,7 +245,7 @@ theorem pauliYRule_qci_embedded_context {n : Nat} (qubit : Fin n)
 
 /-- Pauli Z involution preserves arbitrary-width QCI contexts. -/
 theorem pauliZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
-    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     applyQciEmbeddedSequence
       (before ++ [⟨qubit, .Z⟩, ⟨qubit, .Z⟩] ++ after) initial =
     applyQciEmbeddedSequence
@@ -247,7 +256,7 @@ theorem pauliZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
 
 /-- Both S/Sdg inverse orders preserve arbitrary-width QCI contexts. -/
 theorem phaseSAdjointInverseRule_qci_embedded_context_both_orders
-    {n : Nat} (qubit : Fin n) (before after : List (QciEmbeddedOperation n))
+    {n : Nat} (qubit : Fin n) (before after : QubitState n → QubitState n)
     (initial : QubitState n) :
     (applyQciEmbeddedSequence
       (before ++ [⟨qubit, .S⟩, ⟨qubit, .Sdg⟩] ++ after) initial =
@@ -267,7 +276,7 @@ theorem phaseSAdjointInverseRule_qci_embedded_context_both_orders
 
 /-- Both T/Tdg inverse orders preserve arbitrary-width QCI contexts. -/
 theorem phaseTAdjointInverseRule_qci_embedded_context_both_orders
-    {n : Nat} (qubit : Fin n) (before after : List (QciEmbeddedOperation n))
+    {n : Nat} (qubit : Fin n) (before after : QubitState n → QubitState n)
     (initial : QubitState n) :
     (applyQciEmbeddedSequence
       (before ++ [⟨qubit, .T⟩, ⟨qubit, .Tdg⟩] ++ after) initial =
@@ -285,7 +294,7 @@ theorem phaseTAdjointInverseRule_qci_embedded_context_both_orders
 
 /-- S squared equals Z in arbitrary-width QCI contexts. -/
 theorem phaseSSquareZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
-    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     applyQciEmbeddedSequence
       (before ++ [⟨qubit, .S⟩, ⟨qubit, .S⟩] ++ after) initial =
     applyQciEmbeddedSequence
@@ -296,7 +305,7 @@ theorem phaseSSquareZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
 
 /-- Hadamard involution preserves arbitrary-width QCI contexts. -/
 theorem hadamardInvolutionRule_qci_embedded_context {n : Nat} (qubit : Fin n)
-    (before after : List (QciEmbeddedOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     applyQciEmbeddedSequence
       (before ++ [⟨qubit, .H⟩, ⟨qubit, .H⟩] ++ after) initial =
     applyQciEmbeddedSequence
@@ -311,7 +320,7 @@ target-disjoint positive or negative controls. -/
 theorem pauliXRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
-    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     applyQciControlledSequence
       (before ++ [⟨qubit, .X, controls⟩, ⟨qubit, .X, controls⟩] ++ after) initial =
     applyQciControlledSequence
@@ -325,7 +334,7 @@ target-disjoint positive or negative controls. -/
 theorem pauliYRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
-    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     applyQciControlledSequence
       (before ++ [⟨qubit, .Y, controls⟩, ⟨qubit, .Y, controls⟩] ++ after) initial =
     applyQciControlledSequence
@@ -339,7 +348,7 @@ target-disjoint positive or negative controls. -/
 theorem pauliZRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
-    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     applyQciControlledSequence
       (before ++ [⟨qubit, .Z, controls⟩, ⟨qubit, .Z, controls⟩] ++ after) initial =
     applyQciControlledSequence
@@ -353,7 +362,7 @@ target-disjoint positive or negative controls. -/
 theorem phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders
     {n : Nat} (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
-    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     (applyQciControlledSequence
       (before ++ [⟨qubit, .S, controls⟩, ⟨qubit, .Sdg, controls⟩] ++ after) initial =
       applyQciControlledSequence
@@ -375,7 +384,7 @@ target-disjoint positive or negative controls. -/
 theorem phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders
     {n : Nat} (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
-    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     (applyQciControlledSequence
       (before ++ [⟨qubit, .T, controls⟩, ⟨qubit, .Tdg, controls⟩] ++ after) initial =
       applyQciControlledSequence
@@ -397,7 +406,7 @@ target-disjoint positive or negative controls. -/
 theorem phaseSSquareZRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
-    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     applyQciControlledSequence
       (before ++ [⟨qubit, .S, controls⟩, ⟨qubit, .S, controls⟩] ++ after) initial =
     applyQciControlledSequence
@@ -411,7 +420,7 @@ target-disjoint positive or negative controls. -/
 theorem hadamardInvolutionRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
-    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
     applyQciControlledSequence
       (before ++ [⟨qubit, .H, controls⟩, ⟨qubit, .H, controls⟩] ++ after) initial =
     applyQciControlledSequence
