@@ -55,7 +55,6 @@ pub struct RulePattern {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ControlledRuleDescriptor {
     pub id: RuleId,
     pub version: u32,
@@ -334,18 +333,27 @@ mod tests {
 
         let mut different_target_order = right.clone();
         different_target_order.targets = vec![1, 0];
-        assert!(!matches_controlled_swap_pair(&left, &different_target_order));
+        assert!(!matches_controlled_swap_pair(
+            &left,
+            &different_target_order
+        ));
 
         let mut different_control_polarity = right.clone();
         different_control_polarity.controls[0].value = false;
-        assert!(!matches_controlled_swap_pair(&left, &different_control_polarity));
+        assert!(!matches_controlled_swap_pair(
+            &left,
+            &different_control_polarity
+        ));
 
         let mut overlapping_control = right.clone();
         overlapping_control.controls = vec![Control { qubit: 0, value: true }];
         assert!(!matches_controlled_swap_pair(&left, &overlapping_control));
 
         let invalid_targets = GateOperation::new(Gate::Swap, vec![0, 0]);
-        assert!(!matches_controlled_swap_pair(&invalid_targets, &invalid_targets));
+        assert!(!matches_controlled_swap_pair(
+            &invalid_targets,
+            &invalid_targets
+        ));
     }
 
     #[test]
