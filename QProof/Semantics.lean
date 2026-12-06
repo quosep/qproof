@@ -43,6 +43,14 @@ def pauliZ : Matrix2 := ⟨1, 0, 0, -1⟩
 def phaseS : Matrix2 := ⟨1, 0, 0, Complex.I⟩
 def phaseSdg : Matrix2 := ⟨1, 0, 0, -Complex.I⟩
 
+/-- The QCI T gate has phase exp(iπ/4) on the |1⟩ basis state. -/
+noncomputable def phaseT : Matrix2 :=
+  ⟨1, 0, 0, Complex.exp ((↑(Real.pi / 4) : ℂ) * Complex.I)⟩
+
+/-- The QCI Tdg gate has the inverse phase exp(-iπ/4). -/
+noncomputable def phaseTdg : Matrix2 :=
+  ⟨1, 0, 0, Complex.exp (-((↑(Real.pi / 4) : ℂ) * Complex.I))⟩
+
 /-- Hadamard matrix parameterized by its normalization coefficient. -/
 def hadamardScaled (coefficient : ℂ) : Matrix2 :=
   ⟨coefficient, coefficient, coefficient, -coefficient⟩
@@ -78,6 +86,22 @@ theorem phaseSdg_mul_phaseS : mul phaseSdg phaseS = identity := by
 
 theorem phaseS_sq : mul phaseS phaseS = pauliZ := by
   ext <;> simp [mul, phaseS, pauliZ]
+
+theorem phaseT_mul_phaseTdg : mul phaseT phaseTdg = identity := by
+  have hphase :
+      Complex.exp ((↑(Real.pi / 4) : ℂ) * Complex.I) *
+        Complex.exp (-((↑(Real.pi / 4) : ℂ) * Complex.I)) = 1 := by
+    rw [← Complex.exp_add]
+    simp
+  ext <;> simp [mul, phaseT, phaseTdg, identity, hphase]
+
+theorem phaseTdg_mul_phaseT : mul phaseTdg phaseT = identity := by
+  have hphase :
+      Complex.exp (-((↑(Real.pi / 4) : ℂ) * Complex.I)) *
+        Complex.exp ((↑(Real.pi / 4) : ℂ) * Complex.I) = 1 := by
+    rw [← Complex.exp_add]
+    simp
+  ext <;> simp [mul, phaseT, phaseTdg, identity, hphase]
 
 theorem hadamardScaled_mul_self (coefficient : ℂ) :
     mul (hadamardScaled coefficient) (hadamardScaled coefficient) =
@@ -189,6 +213,8 @@ inductive QciSingleQubitGate
   | H
   | S
   | Sdg
+  | T
+  | Tdg
   deriving DecidableEq, Repr
 
 noncomputable def QciSingleQubitGate.operator : QciSingleQubitGate → Matrix2
@@ -199,6 +225,8 @@ noncomputable def QciSingleQubitGate.operator : QciSingleQubitGate → Matrix2
   | .H => Matrix2.hadamard
   | .S => Matrix2.phaseS
   | .Sdg => Matrix2.phaseSdg
+  | .T => Matrix2.phaseT
+  | .Tdg => Matrix2.phaseTdg
 
 /-- Total operator for a QCI single-qubit gate sequence in array order. -/
 noncomputable def qciCircuitOperator (operations : List QciSingleQubitGate) : Matrix2 :=
