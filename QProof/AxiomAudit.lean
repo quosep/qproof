@@ -64,3 +64,20 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms Quosep.QProof.qciControlledSWAP_pair_cancellation_context
 #print axioms Quosep.QProof.controlledSwapInvolutionRule_sound
 #print axioms Quosep.QProof.controlledSwapInvolutionRule_qci_context
+
+#print axioms Quosep.QProof.Matrix2.rotationX_neg_mul
+#print axioms Quosep.QProof.Matrix2.rotationX_mul_neg
+#print axioms Quosep.QProof.Matrix2.rotationY_neg_mul
+#print axioms Quosep.QProof.Matrix2.rotationY_mul_neg
+#print axioms Quosep.QProof.Matrix2.rotationZ_neg_mul
+#print axioms Quosep.QProof.Matrix2.rotationZ_mul_neg
+#print axioms Quosep.QProof.QciRotationAxis.inverse_operator
+#print axioms Quosep.QProof.QciRotationAxis.inverse_operator_reverse
+#print axioms Quosep.QProof.qciRotationInversePair_context
+#print axioms Quosep.QProof.qciRotationInversePair_context_reverse
+#print axioms Quosep.QProof.rotationXInverseRule_sound_both_orders
+#print axioms Quosep.QProof.rotationYInverseRule_sound_both_orders
+#print axioms Quosep.QProof.rotationZInverseRule_sound_both_orders
+#print axioms Quosep.QProof.rotationXInverseRule_qci_context_both_orders
+#print axioms Quosep.QProof.rotationYInverseRule_qci_context_both_orders
+#print axioms Quosep.QProof.rotationZInverseRule_qci_context_both_orders
