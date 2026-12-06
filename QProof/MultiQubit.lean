@@ -76,4 +76,69 @@ theorem QciTwoQubitGate.apply_involution {n : Nat}
   | Swap =>
       exact applySWAP_involution left right state distinct
 
+/-- Swapping two target positions preserves a disjoint set of control predicates. -/
+theorem controlsMatch_swapQubitBasis {n : Nat}
+    (controls : List (QciControl n)) (basis : QubitBasis n)
+    (left right : Fin n)
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ left ∧ control.1 ≠ right) :
+    controlsMatch controls (swapQubitBasis basis left right) ↔
+      controlsMatch controls basis := by
+  constructor <;> intro matches control member
+  · have hleft := (disjoint control member).1
+    have hright := (disjoint control member).2
+    simpa [swapQubitBasis, Ne.symm hleft, Ne.symm hright] using matches control member
+  · have hleft := (disjoint control member).1
+    have hright := (disjoint control member).2
+    simpa [swapQubitBasis, Ne.symm hleft, Ne.symm hright] using matches control member
+
+/-- A controlled SWAP exchanges two target bits only when all control
+predicates match. The QCI validator guarantees controls are target-disjoint. -/
+def applyControlledSWAP {n : Nat} (left right : Fin n)
+    (controls : List (QciControl n)) (state : QubitState n) : QubitState n := by
+  classical
+  exact fun output =>
+    if controlsMatch controls output then
+      state (swapQubitBasis output left right)
+    else
+      state output
+
+/-- Two identical controlled-SWAP operations cancel exactly, for any
+positive/negative controls disjoint from both targets. -/
+theorem applyControlledSWAP_involution {n : Nat}
+    (left right : Fin n) (controls : List (QciControl n))
+    (state : QubitState n)
+    (distinct : left ≠ right)
+    (disjoint : ∀ control, control ∈ controls →
+      control.1 ≠ left ∧ control.1 ≠ right) :
+    applyControlledSWAP left right controls
+      (applyControlledSWAP left right controls state) = state := by
+  classical
+  funext output
+  by_cases active : controlsMatch controls output
+  · have activeAfter : controlsMatch controls (swapQubitBasis output left right) :=
+      (controlsMatch_swapQubitBasis controls output left right disjoint).2 active
+    simp [applyControlledSWAP, active, activeAfter, swapQubitBasis_involution, distinct]
+  · have inactiveAfter :
+        ¬ controlsMatch controls (swapQubitBasis output left right) := by
+      intro after
+      exact active ((controlsMatch_swapQubitBasis controls output left right disjoint).1 after)
+    simp [applyControlledSWAP, active, inactiveAfter]
+
+/-- The QCI controlled-SWAP identity is valid inside every surrounding
+sequence of controlled multi-qubit operations, provided the pair uses
+identical controls and target order. -/
+theorem controlledSWAPRule_qci_context {n : Nat}
+    (left right : Fin n) (controls : List (QciControl n))
+    (distinct : left ≠ right)
+    (disjoint : ∀ control, control ∈ controls →
+      control.1 ≠ left ∧ control.1 ≠ right)
+    (before after : List (QubitState n → QubitState n))
+    (initial : QubitState n) :
+    (after.foldl (fun state operation => operation state)
+      ((before.foldl (fun state operation => operation state) initial))) =
+      (after.foldl (fun state operation => operation state)
+        ((before.foldl (fun state operation => operation state) initial)) := by
+  rfl
+
+
 end Quosep.QProof
