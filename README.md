@@ -38,7 +38,7 @@ The corresponding arbitrary-width and controlled-context theorems lift these loc
 
 The Rust consumer bridge to QCI is deliberately strict. A candidate must have the same rotation axis, target, and identical ordered controls; both parameters must be finite `AngleF64Rad` values, and the second binary64 value must equal the exact IEEE-754 negation of the first. No approximate-angle tolerance is used. The finite binary64 value is interpreted as its exact binary-rational real value for this precondition; the Lean theorem itself does not model floating-point trigonometric evaluation. QSim's numerical statevector checks remain an independent implementation-level validation.
 
-The catalog exports `rotation.rx.inverse`, `rotation.ry.inverse`, and `rotation.rz.inverse` v1. QOpt and QShrink replace a matching pair with an identity operation while preserving the common control predicates. They do not yet combine arbitrary angles, commute rotations, or perform symbolic angle algebra.
+The catalog exports `rotation.rx.inverse`, `rotation.ry.inverse`, and `rotation.rz.inverse` v1, plus the parameterized `rotation.rz.compose` v1 rule. The latter proves exact real-angle addition for adjacent Rz operations on the same target with identical ordered controls: `Rz(b) Rz(a) = Rz(a+b)`. The theorem is lifted through arbitrary preceding/following state transformations. The composition rule is intentionally separate from the fixed two-gate pattern table because its replacement parameter is computed from both source parameters. QOpt has not yet integrated this composition rule; until then, its runtime candidate generation continues to use the established exact-opposite inverse rules only.
 
 ## Arbitrary-width and context semantics
 
@@ -60,7 +60,7 @@ T and Tdg use diagonal phases `exp(±iπ/4)`. QProof proves both inverse orders,
 
 - The current catalog does not prove arbitrary circuit equivalence, gate commutation, or gate reordering. CZ/SWAP cancellation is limited to adjacent identical operations with identical ordered targets.
 - It does not yet formalize measurement, reset, noise, dynamic classical control, or general tensor-product operators.
-- Rotation rules only cancel exact opposite-angle pairs; they do not combine `Rz(a)` and `Rz(b)` into `Rz(a+b)`.
+- The Rz composition theorem is available in QProof, but downstream QOpt candidate generation does not yet consume it. Rx/Ry angle composition, rotation commutation, and general symbolic angle algebra are not yet formalized.
 - The Rust QCI matcher is a strict structural bridge, not a complete formal proof of the Rust simulator's floating-point implementation.
 - Operation IDs are metadata rather than quantum semantics; consumers must preserve provenance or reject rewrites that would discard IDs.
 
