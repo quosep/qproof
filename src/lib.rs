@@ -327,7 +327,10 @@ mod tests {
         use quosep_qci::{Control, Gate, GateOperation};
 
         let mut left = GateOperation::new(Gate::Swap, vec![0, 1]);
-        left.controls = vec![Control { qubit: 2, value: true }];
+        left.controls = vec![Control {
+            qubit: 2,
+            value: true,
+        }];
         let right = left.clone();
         assert!(matches_controlled_swap_pair(&left, &right));
 
@@ -346,7 +349,10 @@ mod tests {
         ));
 
         let mut overlapping_control = right.clone();
-        overlapping_control.controls = vec![Control { qubit: 0, value: true }];
+        overlapping_control.controls = vec![Control {
+            qubit: 0,
+            value: true,
+        }];
         assert!(!matches_controlled_swap_pair(&left, &overlapping_control));
 
         let invalid_targets = GateOperation::new(Gate::Swap, vec![0, 0]);
