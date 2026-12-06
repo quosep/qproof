@@ -124,21 +124,5 @@ theorem applyControlledSWAP_involution {n : Nat}
       exact active ((controlsMatch_swapQubitBasis controls output left right disjoint).1 after)
     simp [applyControlledSWAP, active, inactiveAfter]
 
-/-- The QCI controlled-SWAP identity is valid inside every surrounding
-sequence of controlled multi-qubit operations, provided the pair uses
-identical controls and target order. -/
-theorem controlledSWAPRule_qci_context {n : Nat}
-    (left right : Fin n) (controls : List (QciControl n))
-    (distinct : left ≠ right)
-    (disjoint : ∀ control, control ∈ controls →
-      control.1 ≠ left ∧ control.1 ≠ right)
-    (before after : List (QubitState n → QubitState n))
-    (initial : QubitState n) :
-    (after.foldl (fun state operation => operation state)
-      ((before.foldl (fun state operation => operation state) initial))) =
-      (after.foldl (fun state operation => operation state)
-        ((before.foldl (fun state operation => operation state) initial)) := by
-  rfl
-
 
 end Quosep.QProof
