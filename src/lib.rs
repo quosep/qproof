@@ -13,6 +13,7 @@ pub enum RuleId {
     PauliYInvolution,
     PauliZInvolution,
     PhaseSAdjointInverse,
+    PhaseTAdjointInverse,
     PhaseSSquareZ,
     HadamardInvolution,
 }
@@ -24,6 +25,7 @@ impl RuleId {
             Self::PauliYInvolution => "pauli.y.involution",
             Self::PauliZInvolution => "pauli.z.involution",
             Self::PhaseSAdjointInverse => "phase.s.adjoint-inverse",
+            Self::PhaseTAdjointInverse => "phase.t.adjoint-inverse",
             Self::PhaseSSquareZ => "phase.s.square-z",
             Self::HadamardInvolution => "hadamard.involution",
         }
@@ -39,6 +41,8 @@ pub enum GateSymbol {
     H,
     S,
     Sdg,
+    T,
+    Tdg,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -95,6 +99,10 @@ const SS_DG: &[RulePattern] = &[
         right: GateSymbol::S,
         replacement: GateSymbol::I,
     },
+];
+const TT_DG: &[RulePattern] = &[
+    RulePattern { left: GateSymbol::T, right: GateSymbol::Tdg, replacement: GateSymbol::I },
+    RulePattern { left: GateSymbol::Tdg, right: GateSymbol::T, replacement: GateSymbol::I },
 ];
 const SS: &[RulePattern] = &[RulePattern {
     left: GateSymbol::S,
@@ -173,6 +181,16 @@ pub const RULES_V1: &[RuleDescriptor] = &[
         patterns: SS_DG,
     },
     RuleDescriptor {
+        id: RuleId::PhaseTAdjointInverse,
+        version: 1,
+        equivalence: EquivalenceKind::ExactOperator,
+        theorem_ref: "Quosep.QProof.phaseTAdjointInverseRule_sound",
+        circuit_context_theorem_ref: "Quosep.QProof.phaseTAdjointInverseRule_qci_embedded_context_both_orders",
+        controlled_circuit_context_theorem_ref: "Quosep.QProof.phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders",
+        precondition: "adjacent T and Tdg gates in either order with identical controls on the same target",
+        patterns: TT_DG,
+    },
+    RuleDescriptor {
         id: RuleId::PhaseSSquareZ,
         version: 1,
         equivalence: EquivalenceKind::ExactOperator,
@@ -214,9 +232,9 @@ mod tests {
             QciGate::H => GateSymbol::H,
             QciGate::S => GateSymbol::S,
             QciGate::Sdg => GateSymbol::Sdg,
-            QciGate::T
-            | QciGate::Tdg
-            | QciGate::Rx
+            QciGate::T => GateSymbol::T,
+            QciGate::Tdg => GateSymbol::Tdg,
+            QciGate::Rx
             | QciGate::Ry
             | QciGate::Rz
             | QciGate::Cz
@@ -278,6 +296,8 @@ mod tests {
             (QciGate::H, GateSymbol::H, "H", "Matrix2.hadamard"),
             (QciGate::S, GateSymbol::S, "S", "Matrix2.phaseS"),
             (QciGate::Sdg, GateSymbol::Sdg, "Sdg", "Matrix2.phaseSdg"),
+            (QciGate::T, GateSymbol::T, "T", "Matrix2.phaseT"),
+            (QciGate::Tdg, GateSymbol::Tdg, "Tdg", "Matrix2.phaseTdg"),
         ];
 
         for (qci_gate, symbol, lean_constructor, operator) in supported {
@@ -293,8 +313,6 @@ mod tests {
         }
 
         for unsupported in [
-            QciGate::T,
-            QciGate::Tdg,
             QciGate::Rx,
             QciGate::Ry,
             QciGate::Rz,
@@ -361,7 +379,7 @@ mod tests {
 
     #[test]
     fn v1_rules_are_exact_operator_equalities() {
-        assert_eq!(RULES_V1.len(), 6);
+        assert_eq!(RULES_V1.len(), 7);
         assert_eq!(
             match_pattern(GateSymbol::Sdg, GateSymbol::S).unwrap().1,
             GateSymbol::I
@@ -370,6 +388,8 @@ mod tests {
             match_pattern(GateSymbol::S, GateSymbol::S).unwrap().1,
             GateSymbol::Z
         );
+        assert_eq!(match_pattern(GateSymbol::T, GateSymbol::Tdg).unwrap().1, GateSymbol::I);
+        assert_eq!(match_pattern(GateSymbol::Tdg, GateSymbol::T).unwrap().1, GateSymbol::I);
         assert!(match_pattern(GateSymbol::X, GateSymbol::Y).is_none());
         assert!(RULES_V1
             .iter()
