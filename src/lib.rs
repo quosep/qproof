@@ -459,7 +459,7 @@ mod tests {
         for (qci_gate, symbol, constructor, operator) in rotations {
             assert_eq!(qci_gate_symbol(qci_gate), Some(symbol));
             assert!(
-                LEAN_SEMANTICS.contains(&format!("  | {constructor}\\n")),
+                LEAN_SEMANTICS.contains(&format!("  | {constructor}\n")),
                 "Lean rotation axis missing: {constructor}"
             );
             assert!(
