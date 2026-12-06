@@ -51,6 +51,25 @@ noncomputable def phaseT : Matrix2 :=
 noncomputable def phaseTdg : Matrix2 :=
   ⟨1, 0, 0, Complex.exp (-(((↑Real.pi / 4) : ℂ) * Complex.I))⟩
 
+/-- QCI Rx(angle): rotation around X by angle radians. -/
+noncomputable def rotationX (angle : ℝ) : Matrix2 :=
+  ⟨Complex.ofReal (Real.cos (angle / 2)),
+    -Complex.I * Complex.ofReal (Real.sin (angle / 2)),
+    -Complex.I * Complex.ofReal (Real.sin (angle / 2)),
+    Complex.ofReal (Real.cos (angle / 2))⟩
+
+/-- QCI Ry(angle): rotation around Y by angle radians. -/
+noncomputable def rotationY (angle : ℝ) : Matrix2 :=
+  ⟨Complex.ofReal (Real.cos (angle / 2)),
+    -Complex.ofReal (Real.sin (angle / 2)),
+    Complex.ofReal (Real.sin (angle / 2)),
+    Complex.ofReal (Real.cos (angle / 2))⟩
+
+/-- QCI Rz(angle): rotation around Z by angle radians. -/
+noncomputable def rotationZ (angle : ℝ) : Matrix2 :=
+  ⟨Complex.exp (-((angle / 2 : ℝ) : ℂ) * Complex.I), 0, 0,
+    Complex.exp (((angle / 2 : ℝ) : ℂ) * Complex.I)⟩
+
 /-- Hadamard matrix parameterized by its normalization coefficient. -/
 def hadamardScaled (coefficient : ℂ) : Matrix2 :=
   ⟨coefficient, coefficient, coefficient, -coefficient⟩
@@ -102,6 +121,78 @@ theorem phaseTdg_mul_phaseT : mul phaseTdg phaseT = identity := by
     rw [← Complex.exp_add]
     simp
   ext <;> simp [mul, phaseT, phaseTdg, identity, hphase]
+
+theorem rotationX_neg_mul (angle : ℝ) :
+    mul (rotationX (-angle)) (rotationX angle) = identity := by
+  have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
+    rw [neg_div, Real.cos_neg]
+  have hsin : Real.sin (-angle / 2) = -Real.sin (angle / 2) := by
+    rw [neg_div, Real.sin_neg]
+  have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
+    Real.sin_sq_add_cos_sq (angle / 2)
+  ext <;> simp [mul, rotationX, identity, hcos, hsin, Complex.I_mul_I] <;>
+    push_cast <;> nlinarith [htrig]
+
+theorem rotationX_mul_neg (angle : ℝ) :
+    mul (rotationX angle) (rotationX (-angle)) = identity := by
+  have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
+    rw [neg_div, Real.cos_neg]
+  have hsin : Real.sin (-angle / 2) = -Real.sin (angle / 2) := by
+    rw [neg_div, Real.sin_neg]
+  have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
+    Real.sin_sq_add_cos_sq (angle / 2)
+  ext <;> simp [mul, rotationX, identity, hcos, hsin, Complex.I_mul_I] <;>
+    push_cast <;> nlinarith [htrig]
+
+theorem rotationY_neg_mul (angle : ℝ) :
+    mul (rotationY (-angle)) (rotationY angle) = identity := by
+  have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
+    rw [neg_div, Real.cos_neg]
+  have hsin : Real.sin (-angle / 2) = -Real.sin (angle / 2) := by
+    rw [neg_div, Real.sin_neg]
+  have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
+    Real.sin_sq_add_cos_sq (angle / 2)
+  ext <;> simp [mul, rotationY, identity, hcos, hsin] <;>
+    push_cast <;> nlinarith [htrig]
+
+theorem rotationY_mul_neg (angle : ℝ) :
+    mul (rotationY angle) (rotationY (-angle)) = identity := by
+  have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
+    rw [neg_div, Real.cos_neg]
+  have hsin : Real.sin (-angle / 2) = -Real.sin (angle / 2) := by
+    rw [neg_div, Real.sin_neg]
+  have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
+    Real.sin_sq_add_cos_sq (angle / 2)
+  ext <;> simp [mul, rotationY, identity, hcos, hsin] <;>
+    push_cast <;> nlinarith [htrig]
+
+theorem rotationZ_neg_mul (angle : ℝ) :
+    mul (rotationZ (-angle)) (rotationZ angle) = identity := by
+  have h00 :
+      Complex.exp (-(((-angle / 2 : ℝ) : ℂ) * Complex.I)) *
+        Complex.exp (-(((angle / 2 : ℝ) : ℂ) * Complex.I)) = 1 := by
+    rw [← Complex.exp_add]
+    simp
+  have h11 :
+      Complex.exp (((-angle / 2 : ℝ) : ℂ) * Complex.I) *
+        Complex.exp (((angle / 2 : ℝ) : ℂ) * Complex.I) = 1 := by
+    rw [← Complex.exp_add]
+    simp
+  ext <;> simp [mul, rotationZ, identity, h00, h11]
+
+theorem rotationZ_mul_neg (angle : ℝ) :
+    mul (rotationZ angle) (rotationZ (-angle)) = identity := by
+  have h00 :
+      Complex.exp (-(((angle / 2 : ℝ) : ℂ) * Complex.I)) *
+        Complex.exp (-(((-angle / 2 : ℝ) : ℂ) * Complex.I)) = 1 := by
+    rw [← Complex.exp_add]
+    simp
+  have h11 :
+      Complex.exp (((angle / 2 : ℝ) : ℂ) * Complex.I) *
+        Complex.exp (((-angle / 2 : ℝ) : ℂ) * Complex.I) = 1 := by
+    rw [← Complex.exp_add]
+    simp
+  ext <;> simp [mul, rotationZ, identity, h00, h11]
 
 theorem hadamardScaled_mul_self (coefficient : ℂ) :
     mul (hadamardScaled coefficient) (hadamardScaled coefficient) =
