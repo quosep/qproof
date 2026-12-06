@@ -69,12 +69,13 @@ single-qubit RuleDescriptor. -/
 structure ControlledRuleDescriptor where
   id : RuleId
   version : Nat
+  equivalence : EquivalenceKind
   theoremRef : String
   circuitContextTheoremRef : String
   precondition : String
 
 def controlledSwapInvolutionRule : ControlledRuleDescriptor :=
-  ⟨.controlledSwapInvolution, 1,
+  ⟨.controlledSwapInvolution, 1, .exactOperator,
     "Quosep.QProof.controlledSwapInvolutionRule_sound",
     "Quosep.QProof.controlledSwapInvolutionRule_qci_context",
     "two adjacent controlled-SWAP operations with identical ordered targets and identical ordered positive/negative controls; targets distinct and controls disjoint from both targets"⟩
