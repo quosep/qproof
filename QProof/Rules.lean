@@ -229,7 +229,7 @@ theorem pauliXRule_qci_embedded_context {n : Nat} (qubit : Fin n)
       (applyEmbedded QciSingleQubitGate.X.operator qubit (before initial))) =
     after (before initial) := by
   exact qciEmbeddedPair_context_rewrite qubit .X .X .I
-    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.X.operator_sq)
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliX_sq)
     before after initial
 
 /-- Pauli Y involution preserves every arbitrary quantum-state context. -/
@@ -239,7 +239,7 @@ theorem pauliYRule_qci_embedded_context {n : Nat} (qubit : Fin n)
       (applyEmbedded QciSingleQubitGate.Y.operator qubit (before initial))) =
     after (before initial) := by
   exact qciEmbeddedPair_context_rewrite qubit .Y .Y .I
-    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Y.operator_sq)
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliY_sq)
     before after initial
 
 /-- Pauli Z involution preserves every arbitrary quantum-state context. -/
@@ -249,7 +249,7 @@ theorem pauliZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
       (applyEmbedded QciSingleQubitGate.Z.operator qubit (before initial))) =
     after (before initial) := by
   exact qciEmbeddedPair_context_rewrite qubit .Z .Z .I
-    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Z.operator_sq)
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliZ_sq)
     before after initial
 
 /-- Both S/Sdg inverse orders preserve every arbitrary quantum-state context. -/
@@ -262,10 +262,10 @@ theorem phaseSAdjointInverseRule_qci_embedded_context_both_orders
       (applyEmbedded QciSingleQubitGate.Sdg.operator qubit (before initial))) = after (before initial)) := by
   constructor
   · exact qciEmbeddedPair_context_rewrite qubit .S .Sdg .I
-      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Sdg.operator_mul_phaseS)
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseSdg_mul_phaseS)
       before after initial
   · exact qciEmbeddedPair_context_rewrite qubit .Sdg .S .I
-      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.S.operator_mul_phaseSdg)
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_mul_phaseSdg)
       before after initial
 
 /-- Both T/Tdg inverse orders preserve every arbitrary quantum-state context. -/
@@ -278,10 +278,10 @@ theorem phaseTAdjointInverseRule_qci_embedded_context_both_orders
       (applyEmbedded QciSingleQubitGate.Tdg.operator qubit (before initial))) = after (before initial)) := by
   constructor
   · exact qciEmbeddedPair_context_rewrite qubit .T .Tdg .I
-      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Tdg.operator_mul_phaseT)
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseTdg_mul_phaseT)
       before after initial
   · exact qciEmbeddedPair_context_rewrite qubit .Tdg .T .I
-      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.T.operator_mul_phaseTdg)
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseT_mul_phaseTdg)
       before after initial
 
 /-- S squared equals Z in every arbitrary quantum-state context. -/
@@ -295,7 +295,7 @@ theorem phaseSSquareZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
         (applyEmbedded QciSingleQubitGate.S.operator qubit (before initial)) =
       applyEmbedded QciSingleQubitGate.Z.operator qubit (before initial) := by
     exact qciEmbeddedPair_context_rewrite qubit .S .S .Z
-      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.S.operator_sq)
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_sq)
       (fun state => state) (fun state => state) (before initial)
   exact congrArg after pairPreserved
 
@@ -306,7 +306,7 @@ theorem hadamardInvolutionRule_qci_embedded_context {n : Nat} (qubit : Fin n)
       (applyEmbedded QciSingleQubitGate.H.operator qubit (before initial))) =
     after (before initial) := by
   exact qciEmbeddedPair_context_rewrite qubit .H .H .I
-    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.H.operator_sq)
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.hadamard_sq)
     before after initial
 
 /-- Pauli X involution preserves arbitrary contexts with identical controls. -/
@@ -318,7 +318,7 @@ theorem pauliXRule_qci_controlled_embedded_context {n : Nat}
       (applyControlledEmbedded QciSingleQubitGate.X.operator qubit controls (before initial))) =
     after (before initial) := by
   exact qciControlledPair_context_rewrite qubit controls .X .X .I disjoint
-    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.X.operator_sq)
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliX_sq)
     before after initial
 
 /-- Pauli Y involution preserves arbitrary contexts with identical controls. -/
@@ -330,7 +330,7 @@ theorem pauliYRule_qci_controlled_embedded_context {n : Nat}
       (applyControlledEmbedded QciSingleQubitGate.Y.operator qubit controls (before initial))) =
     after (before initial) := by
   exact qciControlledPair_context_rewrite qubit controls .Y .Y .I disjoint
-    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Y.operator_sq)
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliY_sq)
     before after initial
 
 /-- Pauli Z involution preserves arbitrary contexts with identical controls. -/
@@ -342,7 +342,7 @@ theorem pauliZRule_qci_controlled_embedded_context {n : Nat}
       (applyControlledEmbedded QciSingleQubitGate.Z.operator qubit controls (before initial))) =
     after (before initial) := by
   exact qciControlledPair_context_rewrite qubit controls .Z .Z .I disjoint
-    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Z.operator_sq)
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliZ_sq)
     before after initial
 
 /-- Both S/Sdg inverse orders preserve arbitrary contexts with identical controls. -/
@@ -358,10 +358,10 @@ theorem phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders
       after (before initial)) := by
   constructor
   · exact qciControlledPair_context_rewrite qubit controls .S .Sdg .I disjoint
-      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Sdg.operator_mul_phaseS)
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseSdg_mul_phaseS)
       before after initial
   · exact qciControlledPair_context_rewrite qubit controls .Sdg .S .I disjoint
-      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.S.operator_mul_phaseSdg)
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_mul_phaseSdg)
       before after initial
 
 /-- Both T/Tdg inverse orders preserve arbitrary contexts with identical controls. -/
@@ -377,10 +377,10 @@ theorem phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders
       after (before initial)) := by
   constructor
   · exact qciControlledPair_context_rewrite qubit controls .T .Tdg .I disjoint
-      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Tdg.operator_mul_phaseT)
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseTdg_mul_phaseT)
       before after initial
   · exact qciControlledPair_context_rewrite qubit controls .Tdg .T .I disjoint
-      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.T.operator_mul_phaseTdg)
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseT_mul_phaseTdg)
       before after initial
 
 /-- S squared equals Z in arbitrary contexts with identical controls. -/
@@ -396,7 +396,7 @@ theorem phaseSSquareZRule_qci_controlled_embedded_context {n : Nat}
         (applyControlledEmbedded QciSingleQubitGate.S.operator qubit controls (before initial)) =
       applyControlledEmbedded QciSingleQubitGate.Z.operator qubit controls (before initial) := by
     exact qciControlledPair_context_rewrite qubit controls .S .S .Z disjoint
-      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.S.operator_sq)
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_sq)
       (fun state => state) (fun state => state) (before initial)
   exact congrArg after pairPreserved
 
@@ -409,7 +409,7 @@ theorem hadamardInvolutionRule_qci_controlled_embedded_context {n : Nat}
       (applyControlledEmbedded QciSingleQubitGate.H.operator qubit controls (before initial))) =
     after (before initial) := by
   exact qciControlledPair_context_rewrite qubit controls .H .H .I disjoint
-    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.H.operator_sq)
+    (by simpa [QciSingleQubitGate.operator] using Matrix2.hadamard_sq)
     before after initial
 
 def ruleDescriptors : List RuleDescriptor :=
