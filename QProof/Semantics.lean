@@ -45,11 +45,11 @@ def phaseSdg : Matrix2 := ⟨1, 0, 0, -Complex.I⟩
 
 /-- The QCI T gate has phase exp(iπ/4) on the |1⟩ basis state. -/
 noncomputable def phaseT : Matrix2 :=
-  ⟨1, 0, 0, Complex.exp ((↑(Real.pi / 4) : ℂ) * Complex.I)⟩
+  ⟨1, 0, 0, Complex.exp (((↑Real.pi / 4) : ℂ) * Complex.I)⟩
 
 /-- The QCI Tdg gate has the inverse phase exp(-iπ/4). -/
 noncomputable def phaseTdg : Matrix2 :=
-  ⟨1, 0, 0, Complex.exp (-((↑(Real.pi / 4) : ℂ) * Complex.I))⟩
+  ⟨1, 0, 0, Complex.exp (-(((↑Real.pi / 4) : ℂ) * Complex.I))⟩
 
 /-- Hadamard matrix parameterized by its normalization coefficient. -/
 def hadamardScaled (coefficient : ℂ) : Matrix2 :=
@@ -89,16 +89,16 @@ theorem phaseS_sq : mul phaseS phaseS = pauliZ := by
 
 theorem phaseT_mul_phaseTdg : mul phaseT phaseTdg = identity := by
   have hphase :
-      Complex.exp ((↑(Real.pi / 4) : ℂ) * Complex.I) *
-        Complex.exp (-((↑(Real.pi / 4) : ℂ) * Complex.I)) = 1 := by
+      Complex.exp (((↑Real.pi / 4) : ℂ) * Complex.I) *
+        Complex.exp (-(((↑Real.pi / 4) : ℂ) * Complex.I)) = 1 := by
     rw [← Complex.exp_add]
     simp
   ext <;> simp [mul, phaseT, phaseTdg, identity, hphase]
 
 theorem phaseTdg_mul_phaseT : mul phaseTdg phaseT = identity := by
   have hphase :
-      Complex.exp (-((↑(Real.pi / 4) : ℂ) * Complex.I)) *
-        Complex.exp ((↑(Real.pi / 4) : ℂ) * Complex.I) = 1 := by
+      Complex.exp (-(((↑Real.pi / 4) : ℂ) * Complex.I)) *
+        Complex.exp (((↑Real.pi / 4) : ℂ) * Complex.I) = 1 := by
     rw [← Complex.exp_add]
     simp
   ext <;> simp [mul, phaseT, phaseTdg, identity, hphase]
