@@ -141,11 +141,12 @@ theorem complexI_square_term (s : ℝ) :
         (Complex.ofReal s * Complex.ofReal s) := by ring
     _ = Complex.ofReal (s ^ 2) := by
       simp [Complex.I_mul_I]
-      exact (Complex.ofReal_pow s 2).symm
+      rw [pow_two]
 
 theorem complexOfReal_square (s : ℝ) :
     Complex.ofReal s * Complex.ofReal s = Complex.ofReal (s ^ 2) := by
-  simpa only [pow_two] using (Complex.ofReal_pow s 2)
+  rw [← pow_two]
+  exact Complex.ofReal_pow s 2
 
 
 theorem rotationX_neg_mul (angle : ℝ) :
