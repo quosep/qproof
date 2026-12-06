@@ -22,6 +22,16 @@ theorem ext {left right : Matrix2}
   cases right
   simp_all
 
+/-- Extensionality with explicit matrices avoids expensive inference on reducible products. -/
+theorem extExplicit (left right : Matrix2)
+    (h00 : left.m00 = right.m00)
+    (h01 : left.m01 = right.m01)
+    (h10 : left.m10 = right.m10)
+    (h11 : left.m11 = right.m11) : left = right := by
+  cases left
+  cases right
+  simp_all
+
 /-- Ordinary matrix multiplication in row-major form. -/
 def mul (left right : Matrix2) : Matrix2 where
   m00 := left.m00 * right.m00 + left.m01 * right.m10
@@ -131,7 +141,7 @@ theorem rotationX_neg_mul (angle : ℝ) :
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
     Real.sin_sq_add_cos_sq (angle / 2)
-  refine Matrix2.ext (left := mul (rotationX (-angle)) (rotationX angle)) (right := identity) ?_ ?_ ?_ ?_
+  refine Matrix2.extExplicit (mul (rotationX (-angle)) (rotationX angle)) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
       Complex.ofReal_mul, Complex.I_mul_I]
     push_cast
@@ -156,7 +166,7 @@ theorem rotationX_mul_neg (angle : ℝ) :
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
     Real.sin_sq_add_cos_sq (angle / 2)
-  refine Matrix2.ext (left := mul (rotationX angle) (rotationX (-angle))) (right := identity) ?_ ?_ ?_ ?_
+  refine Matrix2.extExplicit (mul (rotationX angle) (rotationX (-angle))) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
       Complex.ofReal_mul, Complex.I_mul_I]
     push_cast
@@ -181,7 +191,7 @@ theorem rotationY_neg_mul (angle : ℝ) :
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
     Real.sin_sq_add_cos_sq (angle / 2)
-  refine Matrix2.ext (left := mul (rotationY (-angle)) (rotationY angle)) (right := identity) ?_ ?_ ?_ ?_
+  refine Matrix2.extExplicit (mul (rotationY (-angle)) (rotationY angle)) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
       Complex.ofReal_mul]
     push_cast
@@ -206,7 +216,7 @@ theorem rotationY_mul_neg (angle : ℝ) :
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
     Real.sin_sq_add_cos_sq (angle / 2)
-  refine Matrix2.ext (left := mul (rotationY angle) (rotationY (-angle))) (right := identity) ?_ ?_ ?_ ?_
+  refine Matrix2.extExplicit (mul (rotationY angle) (rotationY (-angle))) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
       Complex.ofReal_mul]
     push_cast
@@ -225,22 +235,19 @@ theorem rotationY_mul_neg (angle : ℝ) :
 theorem rotationZ_neg_mul (angle : ℝ) :
     mul (rotationZ (-angle)) (rotationZ angle) = identity := by
   have h00 :
-      -(((-angle / 2 : ℝ) : ℂ) * Complex.I) +
-        -(((angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
-    push_cast
+      -(((-angle / 2 : ℝ) : ℂ)) * Complex.I +
+        -(((angle / 2 : ℝ) : ℂ)) * Complex.I = 0 := by
     ring
   have h11 :
-      (((-angle / 2 : ℝ) : ℂ) * Complex.I) +
-        (((angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
-    push_cast
+      (((-angle / 2 : ℝ) : ℂ)) * Complex.I +
+        (((angle / 2 : ℝ) : ℂ)) * Complex.I = 0 := by
     ring
-  refine Matrix2.ext (left := mul (rotationZ (-angle)) (rotationZ angle))
-    (right := identity) ?_ ?_ ?_ ?_
+  refine Matrix2.extExplicit (mul (rotationZ (-angle)) (rotationZ angle)) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add, h00]
     simp
-  · simp [mul, rotationZ, identity]
-  · simp [mul, rotationZ, identity]
+  · rfl
+  · rfl
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add, h11]
     simp
@@ -248,22 +255,19 @@ theorem rotationZ_neg_mul (angle : ℝ) :
 theorem rotationZ_mul_neg (angle : ℝ) :
     mul (rotationZ angle) (rotationZ (-angle)) = identity := by
   have h00 :
-      -(((angle / 2 : ℝ) : ℂ) * Complex.I) +
-        -(((-angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
-    push_cast
+      -(((angle / 2 : ℝ) : ℂ)) * Complex.I +
+        -(((-angle / 2 : ℝ) : ℂ)) * Complex.I = 0 := by
     ring
   have h11 :
-      (((angle / 2 : ℝ) : ℂ) * Complex.I) +
-        (((-angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
-    push_cast
+      (((angle / 2 : ℝ) : ℂ)) * Complex.I +
+        (((-angle / 2 : ℝ) : ℂ)) * Complex.I = 0 := by
     ring
-  refine Matrix2.ext (left := mul (rotationZ angle) (rotationZ (-angle)))
-    (right := identity) ?_ ?_ ?_ ?_
+  refine Matrix2.extExplicit (mul (rotationZ angle) (rotationZ (-angle))) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add, h00]
     simp
-  · simp [mul, rotationZ]
-  · simp [mul, rotationZ]
+  · rfl
+  · rfl
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add, h11]
     simp
