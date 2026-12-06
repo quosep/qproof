@@ -124,5 +124,56 @@ theorem applyControlledSWAP_involution {n : Nat}
     simp [applyControlledSWAP, active, activeAfter, swapQubitBasis_involution, distinct]
   · simp [applyControlledSWAP, active]
 
+/-- A controlled-SWAP circuit operation with a pair of target positions
+and positive/negative control predicates. -/
+structure QciControlledSWAPOperation (n : Nat) where
+  left : Fin n
+  right : Fin n
+  controls : List (QciControl n)
+  distinct : left ≠ right
+  disjoint : ∀ control, control ∈ controls →
+    control.1 ≠ left ∧ control.1 ≠ right
+
+/-- Execute one controlled-SWAP operation. -/
+noncomputable def applyQciControlledSWAPOperation {n : Nat}
+    (operation : QciControlledSWAPOperation n) (state : QubitState n) :
+    QubitState n :=
+  applyControlledSWAP operation.left operation.right operation.controls state
+
+/-- Execute a sequence of controlled-SWAP operations in source order. -/
+noncomputable def applyQciControlledSWAPSequence {n : Nat}
+    (operations : List (QciControlledSWAPOperation n))
+    (initial : QubitState n) : QubitState n :=
+  operations.foldl (fun state operation =>
+    applyQciControlledSWAPOperation operation state) initial
+
+/-- Concatenated controlled-SWAP sequences execute the first list and
+then the second list. -/
+theorem applyQciControlledSWAPSequence_append {n : Nat}
+    (before after : List (QciControlledSWAPOperation n))
+    (initial : QubitState n) :
+    applyQciControlledSWAPSequence (before ++ after) initial =
+      applyQciControlledSWAPSequence after
+        (applyQciControlledSWAPSequence before initial) := by
+  simp [applyQciControlledSWAPSequence, List.foldl_append]
+
+/-- Two identical controlled-SWAP operations can be deleted from any
+position in an arbitrary surrounding controlled-SWAP sequence. The
+surrounding operations may use different targets and control predicates. -/
+theorem qciControlledSWAP_pair_cancellation_context {n : Nat}
+    (operation : QciControlledSWAPOperation n)
+    (before after : List (QciControlledSWAPOperation n))
+    (initial : QubitState n) :
+    applyQciControlledSWAPSequence
+      (before ++ [operation, operation] ++ after) initial =
+    applyQciControlledSWAPSequence (before ++ after) initial := by
+  rw [applyQciControlledSWAPSequence_append
+    (before ++ [operation, operation]) after initial]
+  rw [applyQciControlledSWAPSequence_append (before ++ [operation, operation]) after initial]
+  rw [applyQciControlledSWAPSequence_append before [operation, operation] initial]
+  rw [applyQciControlledSWAPSequence_append before [] initial]
+  simp [applyQciControlledSWAPSequence, applyQciControlledSWAPOperation,
+    applyControlledSWAP_involution]
+
 
 end Quosep.QProof
