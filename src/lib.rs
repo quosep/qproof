@@ -71,42 +71,7 @@ pub const CONTROLLED_SWAP_RULE_V1: ControlledRuleDescriptor = ControlledRuleDesc
     precondition: "two adjacent controlled-SWAP operations with identical ordered targets and identical ordered positive/negative controls; targets distinct and controls disjoint from both targets",
 };
 
-/// Returns true only when two QCI operations satisfy the controlled-SWAP
-/// cancellation rule's structural preconditions. Operation IDs are metadata;
-/// consumers must preserve or explicitly reject their provenance before applying.
-pub fn matches_controlled_swap_pair(
-    left: &quosep_qci::GateOperation,
-    right: &quosep_qci::GateOperation,
-) -> bool {
-    use quosep_qci::Gate;
 
-    if left.gate != Gate::Swap
-        || right.gate != Gate::Swap
-        || !left.params.is_empty()
-        || !right.params.is_empty()
-        || left.targets.len() != 2
-        || right.targets.len() != 2
-        || left.targets != right.targets
-        || left.controls != right.controls
-    {
-        return false;
-    }
-
-    let target_left = left.targets[0];
-    let target_right = left.targets[1];
-    if target_left == target_right {
-        return false;
-    }
-
-    let mut seen_controls = std::collections::HashSet::new();
-    left.controls.iter().all(|control| {
-        control.qubit != target_left
-            && control.qubit != target_right
-            && seen_controls.insert(control.qubit)
-    })
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EquivalenceKind {
     ExactOperator,
     UpToGlobalPhase,
@@ -321,46 +286,6 @@ mod tests {
             );
         }
         assert!(LEAN_RULES.contains("controlled-swap.involution"));
-    }
-
-    #[test]
-    fn controlled_swap_pair_matcher_enforces_targets_and_controls() {
-        use quosep_qci::{Control, Gate, GateOperation};
-
-        let mut left = GateOperation::new(Gate::Swap, vec![0, 1]);
-        left.controls = vec![Control {
-            qubit: 2,
-            value: true,
-        }];
-        let right = left.clone();
-        assert!(matches_controlled_swap_pair(&left, &right));
-
-        let mut different_target_order = right.clone();
-        different_target_order.targets = vec![1, 0];
-        assert!(!matches_controlled_swap_pair(
-            &left,
-            &different_target_order
-        ));
-
-        let mut different_control_polarity = right.clone();
-        different_control_polarity.controls[0].value = false;
-        assert!(!matches_controlled_swap_pair(
-            &left,
-            &different_control_polarity
-        ));
-
-        let mut overlapping_control = right.clone();
-        overlapping_control.controls = vec![Control {
-            qubit: 0,
-            value: true,
-        }];
-        assert!(!matches_controlled_swap_pair(&left, &overlapping_control));
-
-        let invalid_targets = GateOperation::new(Gate::Swap, vec![0, 0]);
-        assert!(!matches_controlled_swap_pair(
-            &invalid_targets,
-            &invalid_targets
-        ));
     }
 
     #[test]
