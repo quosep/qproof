@@ -11,6 +11,7 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms Quosep.QProof.pauliYRule_sound
 #print axioms Quosep.QProof.pauliZRule_sound
 #print axioms Quosep.QProof.phaseSAdjointInverseRule_sound
+#print axioms Quosep.QProof.phaseTAdjointInverseRule_sound
 #print axioms Quosep.QProof.phaseSAdjointInverseRule_sound_reverse
 #print axioms Quosep.QProof.phaseSSquareZRule_sound
 #print axioms Quosep.QProof.hadamardInvolutionRule_sound
@@ -25,6 +26,7 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms Quosep.QProof.phaseSAdjointInverseRule_qci_context
 #print axioms Quosep.QProof.phaseSAdjointInverseRule_qci_context_reverse
 #print axioms Quosep.QProof.phaseSAdjointInverseRule_qci_context_both_orders
+#print axioms Quosep.QProof.phaseTAdjointInverseRule_qci_context_both_orders
 #print axioms Quosep.QProof.phaseSSquareZRule_qci_context
 #print axioms Quosep.QProof.hadamardInvolutionRule_qci_context
 
@@ -40,6 +42,7 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms Quosep.QProof.pauliYRule_qci_embedded_context
 #print axioms Quosep.QProof.pauliZRule_qci_embedded_context
 #print axioms Quosep.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders
+#print axioms Quosep.QProof.phaseTAdjointInverseRule_qci_embedded_context_both_orders
 #print axioms Quosep.QProof.phaseSSquareZRule_qci_embedded_context
 #print axioms Quosep.QProof.hadamardInvolutionRule_qci_embedded_context
 
@@ -47,6 +50,7 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms Quosep.QProof.pauliYRule_qci_controlled_embedded_context
 #print axioms Quosep.QProof.pauliZRule_qci_controlled_embedded_context
 #print axioms Quosep.QProof.phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders
+#print axioms Quosep.QProof.phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders
 #print axioms Quosep.QProof.phaseSSquareZRule_qci_controlled_embedded_context
 #print axioms Quosep.QProof.hadamardInvolutionRule_qci_controlled_embedded_context
 
