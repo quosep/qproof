@@ -71,7 +71,6 @@ pub const CONTROLLED_SWAP_RULE_V1: ControlledRuleDescriptor = ControlledRuleDesc
     precondition: "two adjacent controlled-SWAP operations with identical ordered targets and identical ordered positive/negative controls; targets distinct and controls disjoint from both targets",
 };
 
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EquivalenceKind {
     ExactOperator,
