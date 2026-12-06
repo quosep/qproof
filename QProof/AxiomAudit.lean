@@ -86,3 +86,7 @@ The CI action additionally enforces the project's allowed axiom set.
 #print axioms Quosep.QProof.rotationXInverseRule_qci_context_both_orders
 #print axioms Quosep.QProof.rotationYInverseRule_qci_context_both_orders
 #print axioms Quosep.QProof.rotationZInverseRule_qci_context_both_orders
+
+#print axioms Quosep.QProof.Matrix2.rotationZ_add
+#print axioms Quosep.QProof.rotationZComposeRule_sound
+#print axioms Quosep.QProof.rotationZComposeRule_qci_context
