@@ -80,6 +80,22 @@ noncomputable def rotationZ (angle : ℝ) : Matrix2 :=
   ⟨Complex.exp (-(((angle : ℝ) : ℂ) * Complex.I) / 2), 0, 0,
     Complex.exp ((((angle : ℝ) : ℂ) * Complex.I) / 2)⟩
 
+/-- Rotations around Z compose by adding their exact real angles. -/
+theorem rotationZ_add (left right : ℝ) :
+    mul (rotationZ left) (rotationZ right) = rotationZ (left + right) := by
+  refine extExplicit _ _ ?_ (by simp [mul, rotationZ]) (by simp [mul, rotationZ])
+    ?_
+  · simp only [mul, rotationZ, zero_mul, mul_zero, add_zero]
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  · simp only [mul, rotationZ, zero_mul, mul_zero, add_zero]
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+
 /-- Hadamard matrix parameterized by its normalization coefficient. -/
 def hadamardScaled (coefficient : ℂ) : Matrix2 :=
   ⟨coefficient, coefficient, coefficient, -coefficient⟩
