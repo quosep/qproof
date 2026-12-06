@@ -191,4 +191,19 @@ theorem qciControlledSWAP_pair_cancellation_context {n : Nat}
           exact applyQciControlledSWAPSequence_append before after initial
 
 
+/-- Two identical QCI CZ or SWAP operations cancel exactly, and the
+rewrite remains valid under arbitrary preceding and following state
+transformations. The QCI validator supplies distinct, in-range targets. -/
+theorem qciTwoQubitInvolution_context {n : Nat}
+    (gate : QciTwoQubitGate) (left right : Fin n)
+    (distinct : left ≠ right)
+    (before after : QubitState n → QubitState n)
+    (initial : QubitState n) :
+    after (gate.apply left right (gate.apply left right (before initial))) =
+      after (before initial) := by
+  have pairIdentity (state : QubitState n) :
+      gate.apply left right (gate.apply left right state) = state :=
+    QciTwoQubitGate.apply_involution gate left right state distinct
+  exact congrArg after (pairIdentity (before initial))
+
 end Quosep.QProof
