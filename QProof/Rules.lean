@@ -8,6 +8,7 @@ inductive RuleId
   | pauliYInvolution
   | pauliZInvolution
   | phaseSAdjointInverse
+  | phaseTAdjointInverse
   | phaseSSquareZ
   | hadamardInvolution
 deriving DecidableEq, Repr
@@ -17,6 +18,7 @@ def RuleId.stableName : RuleId → String
   | .pauliYInvolution => "pauli.y.involution"
   | .pauliZInvolution => "pauli.z.involution"
   | .phaseSAdjointInverse => "phase.s.adjoint-inverse"
+  | .phaseTAdjointInverse => "phase.t.adjoint-inverse"
   | .phaseSSquareZ => "phase.s.square-z"
   | .hadamardInvolution => "hadamard.involution"
 
@@ -49,6 +51,9 @@ def pauliZRule : RuleDescriptor :=
 def phaseSAdjointInverseRule : RuleDescriptor :=
   ⟨.phaseSAdjointInverse, 1, .exactOperator, "Quosep.QProof.phaseSAdjointInverseRule_sound", "Quosep.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders", "Quosep.QProof.phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders", True⟩
 
+def phaseTAdjointInverseRule : RuleDescriptor :=
+  ⟨.phaseTAdjointInverse, 1, .exactOperator, "Quosep.QProof.phaseTAdjointInverseRule_sound", "Quosep.QProof.phaseTAdjointInverseRule_qci_embedded_context_both_orders", "Quosep.QProof.phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders", True⟩
+
 def phaseSSquareZRule : RuleDescriptor :=
   ⟨.phaseSSquareZ, 1, .exactOperator, "Quosep.QProof.phaseSSquareZRule_sound", "Quosep.QProof.phaseSSquareZRule_qci_embedded_context", "Quosep.QProof.phaseSSquareZRule_qci_controlled_embedded_context", True⟩
 
@@ -75,6 +80,11 @@ theorem phaseSAdjointInverseRule_sound :
 theorem phaseSAdjointInverseRule_sound_reverse :
     ExactOperatorEq (Matrix2.mul Matrix2.phaseSdg Matrix2.phaseS) Matrix2.identity :=
   Matrix2.phaseSdg_mul_phaseS
+
+theorem phaseTAdjointInverseRule_sound :
+    ExactOperatorEq (Matrix2.mul Matrix2.phaseT Matrix2.phaseTdg) Matrix2.identity ∧
+    ExactOperatorEq (Matrix2.mul Matrix2.phaseTdg Matrix2.phaseT) Matrix2.identity :=
+  ⟨Matrix2.phaseT_mul_phaseTdg, Matrix2.phaseTdg_mul_phaseT⟩
 
 theorem phaseSSquareZRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.phaseS Matrix2.phaseS) Matrix2.pauliZ :=
@@ -121,6 +131,19 @@ theorem phaseSAdjointInverseRule_qci_context_reverse
       qciCircuitOperator (before ++ [.I] ++ after) := by
   apply qciCircuit_context_rewrite
   simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_mul_phaseSdg
+
+/-- Both T/Tdg inverse orders preserve every one-qubit QCI gate context. -/
+theorem phaseTAdjointInverseRule_qci_context_both_orders
+    (before after : List QciSingleQubitGate) :
+    (qciCircuitOperator (before ++ [.T, .Tdg] ++ after) =
+      qciCircuitOperator (before ++ [.I] ++ after)) ∧
+    (qciCircuitOperator (before ++ [.Tdg, .T] ++ after) =
+      qciCircuitOperator (before ++ [.I] ++ after)) := by
+  constructor
+  · apply qciCircuit_context_rewrite
+    simpa [QciSingleQubitGate.operator] using Matrix2.phaseTdg_mul_phaseT
+  · apply qciCircuit_context_rewrite
+    simpa [QciSingleQubitGate.operator] using Matrix2.phaseT_mul_phaseTdg
 
 /-- S squared equals Z in every one-qubit QCI gate context. -/
 theorem phaseSSquareZRule_qci_context (before after : List QciSingleQubitGate) :
@@ -199,6 +222,24 @@ theorem phaseSAdjointInverseRule_qci_embedded_context_both_orders
       before after initial
   · exact qciEmbeddedPair_context_rewrite qubit .Sdg .S .I
       (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_mul_phaseSdg)
+      before after initial
+
+/-- Both T/Tdg inverse orders preserve arbitrary-width QCI contexts. -/
+theorem phaseTAdjointInverseRule_qci_embedded_context_both_orders
+    {n : Nat} (qubit : Fin n) (before after : List (QciEmbeddedOperation n))
+    (initial : QubitState n) :
+    (applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .T⟩, ⟨qubit, .Tdg⟩] ++ after) initial =
+      applyQciEmbeddedSequence (before ++ [⟨qubit, .I⟩] ++ after) initial) ∧
+    (applyQciEmbeddedSequence
+      (before ++ [⟨qubit, .Tdg⟩, ⟨qubit, .T⟩] ++ after) initial =
+      applyQciEmbeddedSequence (before ++ [⟨qubit, .I⟩] ++ after) initial) := by
+  constructor
+  · exact qciEmbeddedPair_context_rewrite qubit .T .Tdg .I
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseTdg_mul_phaseT)
+      before after initial
+  · exact qciEmbeddedPair_context_rewrite qubit .Tdg .T .I
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseT_mul_phaseTdg)
       before after initial
 
 /-- S squared equals Z in arbitrary-width QCI contexts. -/
@@ -288,6 +329,28 @@ theorem phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders
       (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_mul_phaseSdg)
       before after initial
 
+/-- Both T/Tdg inverse orders preserve arbitrary-width contexts with identical,
+target-disjoint positive or negative controls. -/
+theorem phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders
+    {n : Nat} (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (before after : List (QciControlledOperation n)) (initial : QubitState n) :
+    (applyQciControlledSequence
+      (before ++ [⟨qubit, .T, controls⟩, ⟨qubit, .Tdg, controls⟩] ++ after) initial =
+      applyQciControlledSequence
+        (before ++ [⟨qubit, .I, controls⟩] ++ after) initial) ∧
+    (applyQciControlledSequence
+      (before ++ [⟨qubit, .Tdg, controls⟩, ⟨qubit, .T, controls⟩] ++ after) initial =
+      applyQciControlledSequence
+        (before ++ [⟨qubit, .I, controls⟩] ++ after) initial) := by
+  constructor
+  · exact qciControlledPair_context_rewrite qubit controls .T .Tdg .I disjoint
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseTdg_mul_phaseT)
+      before after initial
+  · exact qciControlledPair_context_rewrite qubit controls .Tdg .T .I disjoint
+      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseT_mul_phaseTdg)
+      before after initial
+
 /-- S squared equals Z in arbitrary-width contexts with identical,
 target-disjoint positive or negative controls. -/
 theorem phaseSSquareZRule_qci_controlled_embedded_context {n : Nat}
@@ -319,7 +382,7 @@ theorem hadamardInvolutionRule_qci_controlled_embedded_context {n : Nat}
 /-- The complete v1 catalog, in stable presentation order. -/
 def ruleDescriptors : List RuleDescriptor :=
   [pauliXRule, pauliYRule, pauliZRule, phaseSAdjointInverseRule,
-   phaseSSquareZRule, hadamardInvolutionRule]
+   phaseTAdjointInverseRule, phaseSSquareZRule, hadamardInvolutionRule]
 
 end Quosep.QProof
 
