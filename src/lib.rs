@@ -451,13 +451,24 @@ mod tests {
             );
         }
 
-        for unsupported in [
-            QciGate::Rx,
-            QciGate::Ry,
-            QciGate::Rz,
-            QciGate::Cz,
-            QciGate::Swap,
-        ] {
+        let rotations = [
+            (QciGate::Rx, GateSymbol::Rx, "Rx", "Matrix2.rotationX"),
+            (QciGate::Ry, GateSymbol::Ry, "Ry", "Matrix2.rotationY"),
+            (QciGate::Rz, GateSymbol::Rz, "Rz", "Matrix2.rotationZ"),
+        ];
+        for (qci_gate, symbol, constructor, operator) in rotations {
+            assert_eq!(qci_gate_symbol(qci_gate), Some(symbol));
+            assert!(
+                LEAN_SEMANTICS.contains(&format!("  | {constructor}\\n")),
+                "Lean rotation axis missing: {constructor}"
+            );
+            assert!(
+                LEAN_SEMANTICS.contains(&format!(".{constructor}, angle => {operator} angle")),
+                "Lean rotation operator missing: {constructor}"
+            );
+        }
+
+        for unsupported in [QciGate::Cz, QciGate::Swap] {
             assert_eq!(qci_gate_symbol(unsupported), None);
         }
     }
@@ -518,7 +529,7 @@ mod tests {
 
     #[test]
     fn v1_rules_are_exact_operator_equalities() {
-        assert_eq!(RULES_V1.len(), 7);
+        assert_eq!(RULES_V1.len(), 10);
         assert_eq!(
             match_pattern(GateSymbol::Sdg, GateSymbol::S).unwrap().1,
             GateSymbol::I
