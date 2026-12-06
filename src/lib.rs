@@ -22,6 +22,7 @@ pub enum RuleId {
     RotationXInverse,
     RotationYInverse,
     RotationZInverse,
+    RotationZCompose,
 }
 
 impl RuleId {
@@ -40,6 +41,7 @@ impl RuleId {
             Self::RotationXInverse => "rotation.rx.inverse",
             Self::RotationYInverse => "rotation.ry.inverse",
             Self::RotationZInverse => "rotation.rz.inverse",
+            Self::RotationZCompose => "rotation.rz.compose",
         }
     }
 }
@@ -107,6 +109,27 @@ pub const SWAP_INVOLUTION_RULE_V1: MultiQubitRuleDescriptor = MultiQubitRuleDesc
     precondition: "two adjacent SWAP operations with the same ordered pair of distinct targets",
 };
 
+/// Parameterized rewrite rule with symbolic angle relationships.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ParameterizedRuleDescriptor {
+    pub id: RuleId,
+    pub version: u32,
+    pub equivalence: EquivalenceKind,
+    pub theorem_ref: &'static str,
+    pub circuit_context_theorem_ref: &'static str,
+    pub precondition: &'static str,
+}
+
+pub const ROTATION_Z_COMPOSITION_RULE_V1: ParameterizedRuleDescriptor =
+    ParameterizedRuleDescriptor {
+        id: RuleId::RotationZCompose,
+        version: 1,
+        equivalence: EquivalenceKind::ExactOperator,
+        theorem_ref: "Quosep.QProof.rotationZComposeRule_sound",
+        circuit_context_theorem_ref: "Quosep.QProof.rotationZComposeRule_qci_context",
+        precondition: "adjacent Rz gates on the same target with identical ordered controls; replace angles a and b with a+b",
+    };
+
 pub const CONTROLLED_SWAP_RULE_V1: ControlledRuleDescriptor = ControlledRuleDescriptor {
     id: RuleId::ControlledSwapInvolution,
     version: 1,
@@ -135,7 +158,7 @@ pub struct RuleDescriptor {
 }
 
 /// Semantic version of the exported catalog schema and rule set.
-pub const CATALOG_REVISION: &str = "qproof-catalog-v1";
+pub const CATALOG_REVISION: &str = "qproof-catalog-v2";
 
 const XX: &[RulePattern] = &[RulePattern {
     left: GateSymbol::X,
@@ -392,6 +415,25 @@ mod tests {
             assert!(rule.precondition.contains("AngleF64Rad"));
             assert!(rule.precondition.contains("exact negatives"));
         }
+    }
+
+    #[test]
+    fn parameterized_rotation_composition_has_stable_theorem_metadata() {
+        let rule = ROTATION_Z_COMPOSITION_RULE_V1;
+        assert_eq!(rule.id.stable_name(), "rotation.rz.compose");
+        assert_eq!(rule.version, 1);
+        assert_eq!(rule.equivalence, EquivalenceKind::ExactOperator);
+        assert!(rule.precondition.contains("a+b"));
+        for theorem in [rule.theorem_ref, rule.circuit_context_theorem_ref] {
+            let declaration = theorem.rsplit('.').next().unwrap();
+            assert!(
+                LEAN_RULES.contains(&format!("theorem {declaration}")),
+                "Lean declaration missing: {theorem}"
+            );
+        }
+        assert!(LEAN_SEMANTICS.contains("theorem rotationZ_add"));
+        assert!(LEAN_RULES.contains("=> \"rotation.rz.compose\""));
+        assert_eq!(CATALOG_REVISION, "qproof-catalog-v2");
     }
 
     #[test]
