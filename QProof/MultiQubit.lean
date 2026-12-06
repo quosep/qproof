@@ -83,17 +83,21 @@ theorem controlsMatch_swapQubitBasis {n : Nat}
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ left ∧ control.1 ≠ right) :
     controlsMatch controls (swapQubitBasis basis left right) ↔
       controlsMatch controls basis := by
-  constructor <;> intro matches control member
-  · have hleft := (disjoint control member).1
+  constructor
+  · intro hmatch
+    intro control member
+    have hleft := (disjoint control member).1
     have hright := (disjoint control member).2
-    simpa [swapQubitBasis, Ne.symm hleft, Ne.symm hright] using matches control member
-  · have hleft := (disjoint control member).1
+    simpa [swapQubitBasis, hleft, hright] using hmatch control member
+  · intro hmatch
+    intro control member
+    have hleft := (disjoint control member).1
     have hright := (disjoint control member).2
-    simpa [swapQubitBasis, Ne.symm hleft, Ne.symm hright] using matches control member
+    simpa [swapQubitBasis, hleft, hright] using hmatch control member
 
 /-- A controlled SWAP exchanges two target bits only when all control
 predicates match. The QCI validator guarantees controls are target-disjoint. -/
-def applyControlledSWAP {n : Nat} (left right : Fin n)
+noncomputable def applyControlledSWAP {n : Nat} (left right : Fin n)
     (controls : List (QciControl n)) (state : QubitState n) : QubitState n := by
   classical
   exact fun output =>
@@ -118,11 +122,7 @@ theorem applyControlledSWAP_involution {n : Nat}
   · have activeAfter : controlsMatch controls (swapQubitBasis output left right) :=
       (controlsMatch_swapQubitBasis controls output left right disjoint).2 active
     simp [applyControlledSWAP, active, activeAfter, swapQubitBasis_involution, distinct]
-  · have inactiveAfter :
-        ¬ controlsMatch controls (swapQubitBasis output left right) := by
-      intro after
-      exact active ((controlsMatch_swapQubitBasis controls output left right disjoint).1 after)
-    simp [applyControlledSWAP, active, inactiveAfter]
+  · simp [applyControlledSWAP, active]
 
 
 end Quosep.QProof
