@@ -22,6 +22,11 @@ Stable rewrite identifiers, version 1 descriptors, theorem references, and the L
 `QProof/MultiQubit.lean` now defines QCI 1.0 CZ and SWAP over arbitrary-width computational-basis states. CZ applies the negative phase only to the `|11⟩` target state; SWAP exchanges the two target coordinates. Lean declarations prove both gates are self-inverse (with distinct SWAP targets), and the Rust catalog tests check the QCI gate/target mapping. The Lean build and axiom audit are pending in [CI run #83](https://github.com/quosep/qproof/actions/runs/47598281705). This does not yet cover controlled two-qubit gates or general tensor-product operators.
 
 
+## Controlled-SWAP semantics
+
+`QProof/MultiQubit.lean` now defines controlled SWAP directly over arbitrary-width computational-basis states and states an exact involution theorem for two identical controlled-SWAP operations. The theorem requires distinct targets and every positive/negative control to be disjoint from both targets. This is the local semantic foundation only: an arbitrary circuit-context theorem and the corresponding versioned Rust rewrite rule are not yet exported. Lean kernel verification is pending in [CI run #95](https://github.com/quosep/qproof/actions/runs/47607878622).
+
+
 ## T and Tdg phase semantics
 
 The QCI single-qubit formal subset now includes T and Tdg with diagonal phases `exp(±iπ/4)`. QProof adds exact inverse identities in both operation orders, arbitrary-width embedded-context theorems, controlled-context theorems for identical positive/negative controls, and the versioned Rust catalog rule `phase.t.adjoint-inverse`. Rust formatting and catalog tests pass in [CI run #88](https://github.com/quosep/qproof/actions/runs/47598692092); Lean compilation and axiom audit are still running, so theorem verification is not yet claimed.
