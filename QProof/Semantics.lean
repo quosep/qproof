@@ -122,6 +122,7 @@ theorem phaseTdg_mul_phaseT : mul phaseTdg phaseT = identity := by
     simp
   ext <;> simp [mul, phaseT, phaseTdg, identity, hphase]
 
+set_option maxHeartbeats 1000000 in
 theorem rotationX_neg_mul (angle : ℝ) :
     mul (rotationX (-angle)) (rotationX angle) = identity := by
   have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
@@ -133,6 +134,7 @@ theorem rotationX_neg_mul (angle : ℝ) :
   ext <;> simp [mul, rotationX, identity, hcos, hsin, Complex.I_mul_I] <;>
     push_cast <;> nlinarith [htrig]
 
+set_option maxHeartbeats 1000000 in
 theorem rotationX_mul_neg (angle : ℝ) :
     mul (rotationX angle) (rotationX (-angle)) = identity := by
   have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
@@ -144,6 +146,7 @@ theorem rotationX_mul_neg (angle : ℝ) :
   ext <;> simp [mul, rotationX, identity, hcos, hsin, Complex.I_mul_I] <;>
     push_cast <;> nlinarith [htrig]
 
+set_option maxHeartbeats 1000000 in
 theorem rotationY_neg_mul (angle : ℝ) :
     mul (rotationY (-angle)) (rotationY angle) = identity := by
   have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
@@ -155,6 +158,7 @@ theorem rotationY_neg_mul (angle : ℝ) :
   ext <;> simp [mul, rotationY, identity, hcos, hsin] <;>
     push_cast <;> nlinarith [htrig]
 
+set_option maxHeartbeats 1000000 in
 theorem rotationY_mul_neg (angle : ℝ) :
     mul (rotationY angle) (rotationY (-angle)) = identity := by
   have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
@@ -169,30 +173,30 @@ theorem rotationY_mul_neg (angle : ℝ) :
 theorem rotationZ_neg_mul (angle : ℝ) :
     mul (rotationZ (-angle)) (rotationZ angle) = identity := by
   have h00 :
-      Complex.exp (-(((-angle / 2 : ℝ) : ℂ) * Complex.I)) *
-        Complex.exp (-(((angle / 2 : ℝ) : ℂ) * Complex.I)) = 1 := by
-    rw [← Complex.exp_add]
-    simp
+      -(((-angle / 2 : ℝ) : ℂ) * Complex.I) +
+        -(((angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
+    push_cast
+    ring
   have h11 :
-      Complex.exp (((-angle / 2 : ℝ) : ℂ) * Complex.I) *
-        Complex.exp (((angle / 2 : ℝ) : ℂ) * Complex.I) = 1 := by
-    rw [← Complex.exp_add]
-    simp
-  ext <;> simp [mul, rotationZ, identity, h00, h11]
+      (((-angle / 2 : ℝ) : ℂ) * Complex.I) +
+        (((angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
+    push_cast
+    ring
+  ext <;> simp [mul, rotationZ, identity, ← Complex.exp_add, h00, h11]
 
 theorem rotationZ_mul_neg (angle : ℝ) :
     mul (rotationZ angle) (rotationZ (-angle)) = identity := by
   have h00 :
-      Complex.exp (-(((angle / 2 : ℝ) : ℂ) * Complex.I)) *
-        Complex.exp (-(((-angle / 2 : ℝ) : ℂ) * Complex.I)) = 1 := by
-    rw [← Complex.exp_add]
-    simp
+      -(((angle / 2 : ℝ) : ℂ) * Complex.I) +
+        -(((-angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
+    push_cast
+    ring
   have h11 :
-      Complex.exp (((angle / 2 : ℝ) : ℂ) * Complex.I) *
-        Complex.exp (((-angle / 2 : ℝ) : ℂ) * Complex.I) = 1 := by
-    rw [← Complex.exp_add]
-    simp
-  ext <;> simp [mul, rotationZ, identity, h00, h11]
+      (((angle / 2 : ℝ) : ℂ) * Complex.I) +
+        (((-angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
+    push_cast
+    ring
+  ext <;> simp [mul, rotationZ, identity, ← Complex.exp_add, h00, h11]
 
 theorem hadamardScaled_mul_self (coefficient : ℂ) :
     mul (hadamardScaled coefficient) (hadamardScaled coefficient) =
