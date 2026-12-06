@@ -246,15 +246,20 @@ theorem rotationY_mul_neg (angle : ℝ) :
 
 theorem rotationZ_neg_mul (angle : ℝ) :
     mul (rotationZ (-angle)) (rotationZ angle) = identity := by
+  have hneg : (↑(-angle) : ℂ) = -↑angle := Complex.ofReal_neg angle
   refine Matrix2.extExplicit (mul (rotationZ (-angle)) (rotationZ angle)) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add]
-    convert Complex.exp_zero using 1 <;> ring_nf
+    convert Complex.exp_zero using 1
+    rw [hneg]
+    ring
   · simp [mul, rotationZ, identity]
   · simp [mul, rotationZ, identity]
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add]
-    convert Complex.exp_zero using 1 <;> ring_nf
+    convert Complex.exp_zero using 1
+    rw [hneg]
+    ring
 
 theorem rotationZ_mul_neg (angle : ℝ) :
     mul (rotationZ angle) (rotationZ (-angle)) = identity := by
