@@ -122,7 +122,6 @@ theorem phaseTdg_mul_phaseT : mul phaseTdg phaseT = identity := by
     simp
   ext <;> simp [mul, phaseT, phaseTdg, identity, hphase]
 
-set_option maxHeartbeats 1000000 in
 theorem rotationX_neg_mul (angle : ℝ) :
     mul (rotationX (-angle)) (rotationX angle) = identity := by
   have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
@@ -131,10 +130,22 @@ theorem rotationX_neg_mul (angle : ℝ) :
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
     Real.sin_sq_add_cos_sq (angle / 2)
-  ext <;> simp [mul, rotationX, identity, hcos, hsin, Complex.I_mul_I] <;>
-    push_cast <;> nlinarith [htrig]
+  apply Matrix2.ext
+  · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul, Complex.I_mul_I]
+    push_cast
+    exact_mod_cast htrig
+  · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul, Complex.I_mul_I]
+    ring
+  · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul, Complex.I_mul_I]
+    ring
+  · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul, Complex.I_mul_I]
+    push_cast
+    exact_mod_cast htrig
 
-set_option maxHeartbeats 1000000 in
 theorem rotationX_mul_neg (angle : ℝ) :
     mul (rotationX angle) (rotationX (-angle)) = identity := by
   have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
@@ -143,10 +154,22 @@ theorem rotationX_mul_neg (angle : ℝ) :
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
     Real.sin_sq_add_cos_sq (angle / 2)
-  ext <;> simp [mul, rotationX, identity, hcos, hsin, Complex.I_mul_I] <;>
-    push_cast <;> nlinarith [htrig]
+  apply Matrix2.ext
+  · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul, Complex.I_mul_I]
+    push_cast
+    exact_mod_cast htrig
+  · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul, Complex.I_mul_I]
+    ring
+  · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul, Complex.I_mul_I]
+    ring
+  · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul, Complex.I_mul_I]
+    push_cast
+    exact_mod_cast htrig
 
-set_option maxHeartbeats 1000000 in
 theorem rotationY_neg_mul (angle : ℝ) :
     mul (rotationY (-angle)) (rotationY angle) = identity := by
   have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
@@ -155,10 +178,22 @@ theorem rotationY_neg_mul (angle : ℝ) :
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
     Real.sin_sq_add_cos_sq (angle / 2)
-  ext <;> simp [mul, rotationY, identity, hcos, hsin] <;>
-    push_cast <;> nlinarith [htrig]
+  apply Matrix2.ext
+  · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul]
+    push_cast
+    exact_mod_cast htrig
+  · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul]
+    ring
+  · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul]
+    ring
+  · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul]
+    push_cast
+    exact_mod_cast htrig
 
-set_option maxHeartbeats 1000000 in
 theorem rotationY_mul_neg (angle : ℝ) :
     mul (rotationY angle) (rotationY (-angle)) = identity := by
   have hcos : Real.cos (-angle / 2) = Real.cos (angle / 2) := by
@@ -167,8 +202,21 @@ theorem rotationY_mul_neg (angle : ℝ) :
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
     Real.sin_sq_add_cos_sq (angle / 2)
-  ext <;> simp [mul, rotationY, identity, hcos, hsin] <;>
-    push_cast <;> nlinarith [htrig]
+  apply Matrix2.ext
+  · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul]
+    push_cast
+    exact_mod_cast htrig
+  · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul]
+    ring
+  · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul]
+    ring
+  · simp only [mul, rotationY, identity, hcos, hsin, Complex.ofReal_neg,
+      Complex.ofReal_mul]
+    push_cast
+    exact_mod_cast htrig
 
 theorem rotationZ_neg_mul (angle : ℝ) :
     mul (rotationZ (-angle)) (rotationZ angle) = identity := by
@@ -182,7 +230,17 @@ theorem rotationZ_neg_mul (angle : ℝ) :
         (((angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
     push_cast
     ring
-  ext <;> simp [mul, rotationZ, identity, ← Complex.exp_add, h00, h11]
+  apply Matrix2.ext
+  · change Complex.exp (-(((-angle / 2 : ℝ) : ℂ) * Complex.I)) *
+      Complex.exp (-(((angle / 2 : ℝ) : ℂ) * Complex.I)) = 1
+    rw [← Complex.exp_add, h00]
+    simp
+  · simp [mul, rotationZ]
+  · simp [mul, rotationZ]
+  · change Complex.exp (((-angle / 2 : ℝ) : ℂ) * Complex.I) *
+      Complex.exp (((angle / 2 : ℝ) : ℂ) * Complex.I) = 1
+    rw [← Complex.exp_add, h11]
+    simp
 
 theorem rotationZ_mul_neg (angle : ℝ) :
     mul (rotationZ angle) (rotationZ (-angle)) = identity := by
@@ -196,7 +254,18 @@ theorem rotationZ_mul_neg (angle : ℝ) :
         (((-angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
     push_cast
     ring
-  ext <;> simp [mul, rotationZ, identity, ← Complex.exp_add, h00, h11]
+  apply Matrix2.ext
+  · change Complex.exp (-(((angle / 2 : ℝ) : ℂ) * Complex.I)) *
+      Complex.exp (-(((-angle / 2 : ℝ) : ℂ) * Complex.I)) = 1
+    rw [← Complex.exp_add, h00]
+    simp
+  · simp [mul, rotationZ]
+  · simp [mul, rotationZ]
+  · change Complex.exp (((angle / 2 : ℝ) : ℂ) * Complex.I) *
+      Complex.exp (((-angle / 2 : ℝ) : ℂ) * Complex.I) = 1
+    rw [← Complex.exp_add, h11]
+    simp
+
 
 theorem hadamardScaled_mul_self (coefficient : ℂ) :
     mul (hadamardScaled coefficient) (hadamardScaled coefficient) =
