@@ -30,7 +30,7 @@ The catalog theorem `controlledSwapInvolutionRule_qci_context` lifts the local i
 
 The versioned Rust catalog exports `controlled-swap.involution` v1 with theorem references and structural preconditions. QProof exports the rule metadata without a runtime dependency on QCI. QOpt and QShrink implement QCI structural matching and require the same ordered target pair and identical ordered positive/negative controls, distinct targets, and controls disjoint from both targets. Both consumers may apply the rule in a valid unitary-only QCI circuit context; measurement, reset, barriers, classical bits, and feature-declared circuits remain outside the state-vector context contract. The caller validates the enclosing QCI circuit for index bounds. Operation IDs are metadata rather than part of the quantum semantics; consumers must preserve their provenance or reject the rewrite. QOpt and QShrink reject or skip candidates that would discard source operation IDs.
 
-The controlled-SWAP Lean build and axiom audit passed in [CI run #110](https://github.com/quosep/qproof/actions/runs/47614117562); the catalog source revision including its explicit `ExactOperator` metadata passed Rust formatting and tests in [CI run #111](https://github.com/quosep/qproof/actions/runs/47614158381).
+The arbitrary-context single-qubit and controlled-SWAP Lean declarations, build, and axiom audit passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47614882879); the Rust catalog formatting/tests passed in the same run.
 
 
 ## T and Tdg phase semantics
