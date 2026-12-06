@@ -154,7 +154,7 @@ theorem rotationX_mul_neg (angle : ℝ) :
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
     Real.sin_sq_add_cos_sq (angle / 2)
-  apply Matrix2.ext
+  refine Matrix2.ext (left := mul (rotationX angle) (rotationX (-angle))) (right := identity) ?_ ?_ ?_ ?_
   · simp only [mul, rotationX, identity, hcos, hsin, Complex.ofReal_neg,
       Complex.ofReal_mul, Complex.I_mul_I]
     push_cast
@@ -221,14 +221,12 @@ theorem rotationY_mul_neg (angle : ℝ) :
 theorem rotationZ_neg_mul (angle : ℝ) :
     mul (rotationZ (-angle)) (rotationZ angle) = identity := by
   have h00 :
-      -(((-angle / 2 : ℝ) : ℂ) * Complex.I) +
-        -(((angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
-    push_cast
+      -(-((angle : ℝ) : ℂ) / 2 * Complex.I) +
+        -(((angle : ℝ) : ℂ) / 2 * Complex.I) = 0 := by
     ring
   have h11 :
-      (((-angle / 2 : ℝ) : ℂ) * Complex.I) +
-        (((angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
-    push_cast
+      -((angle : ℝ) : ℂ) / 2 * Complex.I +
+        ((angle : ℝ) : ℂ) / 2 * Complex.I = 0 := by
     ring
   refine Matrix2.ext (left := mul (rotationZ (-angle)) (rotationZ angle))
     (right := identity) ?_ ?_ ?_ ?_
@@ -244,14 +242,12 @@ theorem rotationZ_neg_mul (angle : ℝ) :
 theorem rotationZ_mul_neg (angle : ℝ) :
     mul (rotationZ angle) (rotationZ (-angle)) = identity := by
   have h00 :
-      -(((angle / 2 : ℝ) : ℂ) * Complex.I) +
-        -(((-angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
-    push_cast
+      -(((angle : ℝ) : ℂ) / 2 * Complex.I) +
+        -(-((angle : ℝ) : ℂ) / 2 * Complex.I) = 0 := by
     ring
   have h11 :
-      (((angle / 2 : ℝ) : ℂ) * Complex.I) +
-        (((-angle / 2 : ℝ) : ℂ) * Complex.I) = 0 := by
-    push_cast
+      ((angle : ℝ) : ℂ) / 2 * Complex.I +
+        -((angle : ℝ) : ℂ) / 2 * Complex.I = 0 := by
     ring
   refine Matrix2.ext (left := mul (rotationZ angle) (rotationZ (-angle)))
     (right := identity) ?_ ?_ ?_ ?_
