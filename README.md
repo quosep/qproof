@@ -30,7 +30,7 @@ The theorem is lifted to an explicit controlled-SWAP operation-sequence model. `
 
 The versioned Rust catalog exports `controlled-swap.involution` v1 with theorem references and structural preconditions. QProof exports the rule metadata without a runtime dependency on QCI. QOpt implements the QCI structural matcher and requires the same ordered target pair and identical ordered positive/negative controls, distinct targets, and controls disjoint from both targets. The caller validates the enclosing QCI circuit for index bounds. Operation IDs are metadata rather than part of the quantum semantics; consumers must preserve their provenance or reject the rewrite. QOpt rejects candidates that would discard source operation IDs.
 
-The Lean build and axiom audit for the new context theorem passed in [CI run #101](https://github.com/quosep/qproof/actions/runs/47612745023). Rust formatting and catalog tests passed with the catalog matcher in [CI run #102](https://github.com/quosep/qproof/actions/runs/47612865646).
+The controlled-SWAP Lean build, axiom audit, Rust formatting, and catalog tests all passed together in [CI run #104](https://github.com/quosep/qproof/actions/runs/47613526402).
 
 
 ## T and Tdg phase semantics
