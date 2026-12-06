@@ -14,9 +14,13 @@ The formal library includes:
 - Parameterized Rx/Ry/Rz inverse pairs for arbitrary real angles, in both operation orders.
 - Arbitrary-width embeddings over computational-basis states.
 - Controlled one-qubit gates with positive/negative controls.
-- CZ, SWAP, and controlled-SWAP semantics over arbitrary-width registers.
+- CZ, SWAP, and controlled-SWAP semantics over arbitrary-width registers, including context-preserving cancellation theorems for repeated CZ/SWAP pairs.
 
 Stable rule IDs, versioned descriptors, theorem references, structural preconditions, and equivalence kinds are exported by the runtime-free Rust crate `quosep-qproof-catalog`. It has no Lean/Mathlib runtime dependency. CI checks the exported theorem names against the Lean source, while the Lean job kernel-checks the proof declarations and axiom audit.
+
+## Multi-qubit rewrite rules
+
+The catalog exports `cz.involution` and `swap.involution` v1. Both rules require adjacent operations with the same ordered, distinct target pair. Their Lean context theorems lift cancellation through arbitrary preceding and following state transformations. Controlled-SWAP remains a separate rule with the additional control/target disjointness precondition.
 
 ## Parameterized rotation semantics
 
@@ -54,7 +58,7 @@ T and Tdg use diagonal phases `exp(±iπ/4)`. QProof proves both inverse orders,
 
 ## Limitations
 
-- The current catalog does not prove arbitrary circuit equivalence, gate commutation, or gate reordering.
+- The current catalog does not prove arbitrary circuit equivalence, gate commutation, or gate reordering. CZ/SWAP cancellation is limited to adjacent identical operations with identical ordered targets.
 - It does not yet formalize measurement, reset, noise, dynamic classical control, or general tensor-product operators.
 - Rotation rules only cancel exact opposite-angle pairs; they do not combine `Rz(a)` and `Rz(b)` into `Rz(a+b)`.
 - The Rust QCI matcher is a strict structural bridge, not a complete formal proof of the Rust simulator's floating-point implementation.
