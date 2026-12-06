@@ -202,6 +202,7 @@ mod tests {
 
     const LEAN_RULES: &str = include_str!("../QProof/Rules.lean");
     const LEAN_SEMANTICS: &str = include_str!("../QProof/Semantics.lean");
+    const LEAN_MULTI_QUBIT: &str = include_str!("../QProof/MultiQubit.lean");
 
     fn qci_gate_symbol(gate: quosep_qci::Gate) -> Option<GateSymbol> {
         use quosep_qci::Gate as QciGate;
