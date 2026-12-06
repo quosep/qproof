@@ -277,6 +277,10 @@ mod tests {
             "controlled-swap.involution"
         );
         assert_eq!(CONTROLLED_SWAP_RULE_V1.version, 1);
+        assert_eq!(
+            CONTROLLED_SWAP_RULE_V1.equivalence,
+            EquivalenceKind::ExactOperator
+        );
         for theorem in [
             CONTROLLED_SWAP_RULE_V1.theorem_ref,
             CONTROLLED_SWAP_RULE_V1.circuit_context_theorem_ref,
