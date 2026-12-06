@@ -72,6 +72,7 @@ pub const CONTROLLED_SWAP_RULE_V1: ControlledRuleDescriptor = ControlledRuleDesc
 };
 
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EquivalenceKind {
     ExactOperator,
     UpToGlobalPhase,
