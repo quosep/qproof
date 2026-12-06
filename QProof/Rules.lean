@@ -18,6 +18,7 @@ inductive RuleId
   | rotationXInverse
   | rotationYInverse
   | rotationZInverse
+  | rotationZCompose
 deriving DecidableEq, Repr
 
 def RuleId.stableName : RuleId → String
@@ -34,6 +35,7 @@ def RuleId.stableName : RuleId → String
   | .rotationXInverse => "rotation.rx.inverse"
   | .rotationYInverse => "rotation.ry.inverse"
   | .rotationZInverse => "rotation.rz.inverse"
+  | .rotationZCompose => "rotation.rz.compose"
 
 /-- Rule versions are independent of Lean declaration names. -/
 def RuleId.version (_ : RuleId) : Nat := 1
@@ -91,6 +93,22 @@ def rotationZInverseRule : RuleDescriptor :=
     "Quosep.QProof.rotationZInverseRule_qci_context_both_orders",
     "Quosep.QProof.rotationZInverseRule_qci_context_both_orders", True⟩
 
+/-- Parameterized rules carry symbolic parameter relationships and
+therefore do not fit the fixed two-symbol pattern table. -/
+structure ParameterizedRuleDescriptor where
+  id : RuleId
+  version : Nat
+  equivalence : EquivalenceKind
+  theoremRef : String
+  circuitContextTheoremRef : String
+  precondition : String
+
+def rotationZCompositionRule : ParameterizedRuleDescriptor :=
+  ⟨.rotationZCompose, 1, .exactOperator,
+    "Quosep.QProof.rotationZComposeRule_sound",
+    "Quosep.QProof.rotationZComposeRule_qci_context",
+    "adjacent Rz gates on the same target with identical ordered controls; replace angles a and b with a+b"⟩
+
 /-- CZ and SWAP are multi-qubit rules with structural target
 preconditions, so they are kept separate from single-qubit patterns. -/
 structure MultiQubitRuleDescriptor where
@@ -129,6 +147,29 @@ def controlledSwapInvolutionRule : ControlledRuleDescriptor :=
     "Quosep.QProof.controlledSwapInvolutionRule_sound",
     "Quosep.QProof.controlledSwapInvolutionRule_qci_context",
     "two adjacent controlled-SWAP operations with identical ordered targets and identical ordered positive/negative controls; targets distinct and controls disjoint from both targets"⟩
+
+/-- Two consecutive Rz operations compose by exact real-angle addition. -/
+theorem rotationZComposeRule_sound (left right : ℝ) :
+    ExactOperatorEq
+      (Matrix2.mul (Matrix2.rotationZ right) (Matrix2.rotationZ left))
+      (Matrix2.rotationZ (left + right)) := by
+  simpa [add_comm] using Matrix2.rotationZ_add right left
+
+/-- Rz composition is valid under arbitrary surrounding QCI state transformations. -/
+theorem rotationZComposeRule_qci_context {n : Nat}
+    (qubit : Fin n) (controls : List (QciControl n))
+    (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
+    (left right : ℝ) (before after : QubitState n → QubitState n)
+    (initial : QubitState n) :
+    after (applyControlledEmbedded (Matrix2.rotationZ right) qubit controls
+      (applyControlledEmbedded (Matrix2.rotationZ left) qubit controls
+        (before initial))) =
+    after (applyControlledEmbedded (Matrix2.rotationZ (left + right))
+      qubit controls (before initial)) := by
+  rw [applyControlledEmbedded_mul (Matrix2.rotationZ right)
+    (Matrix2.rotationZ left) qubit controls (before initial) disjoint]
+  rw [Matrix2.rotationZ_add]
+  simpa [add_comm]
 
 /-- CZ is an exact involution. -/
 theorem czInvolutionRule_sound {n : Nat} (left right : Fin n)
