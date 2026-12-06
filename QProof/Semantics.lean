@@ -246,8 +246,8 @@ theorem rotationZ_neg_mul (angle : ℝ) :
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add, h00]
     simp
-  · rfl
-  · rfl
+  · simp [mul, rotationZ, identity]
+  · simp [mul, rotationZ, identity]
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add, h11]
     simp
