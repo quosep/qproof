@@ -167,13 +167,28 @@ theorem qciControlledSWAP_pair_cancellation_context {n : Nat}
     applyQciControlledSWAPSequence
       (before ++ [operation, operation] ++ after) initial =
     applyQciControlledSWAPSequence (before ++ after) initial := by
-  rw [applyQciControlledSWAPSequence_append
-    (before ++ [operation, operation]) after initial]
-  rw [applyQciControlledSWAPSequence_append (before ++ [operation, operation]) after initial]
-  rw [applyQciControlledSWAPSequence_append before [operation, operation] initial]
-  rw [applyQciControlledSWAPSequence_append before [] initial]
-  simp [applyQciControlledSWAPSequence, applyQciControlledSWAPOperation,
-    applyControlledSWAP_involution]
+  have pairCancels :
+      applyQciControlledSWAPSequence [operation, operation]
+        (applyQciControlledSWAPSequence before initial) =
+      applyQciControlledSWAPSequence before initial := by
+    simp [applyQciControlledSWAPSequence, applyQciControlledSWAPOperation,
+      applyControlledSWAP_involution]
+  calc
+    applyQciControlledSWAPSequence
+        (before ++ [operation, operation] ++ after) initial =
+      applyQciControlledSWAPSequence after
+        (applyQciControlledSWAPSequence (before ++ [operation, operation]) initial) := by
+          rw [applyQciControlledSWAPSequence_append]
+    _ = applyQciControlledSWAPSequence after
+        (applyQciControlledSWAPSequence [operation, operation]
+          (applyQciControlledSWAPSequence before initial)) := by
+          rw [applyQciControlledSWAPSequence_append]
+    _ = applyQciControlledSWAPSequence after
+        (applyQciControlledSWAPSequence before initial) := by
+          rw [pairCancels]
+    _ = applyQciControlledSWAPSequence (before ++ after) initial := by
+          symm
+          exact applyQciControlledSWAPSequence_append before after initial
 
 
 end Quosep.QProof
