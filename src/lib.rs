@@ -58,6 +58,7 @@ pub struct RulePattern {
 pub struct ControlledRuleDescriptor {
     pub id: RuleId,
     pub version: u32,
+    pub equivalence: EquivalenceKind,
     pub theorem_ref: &'static str,
     pub circuit_context_theorem_ref: &'static str,
     pub precondition: &'static str,
@@ -66,6 +67,7 @@ pub struct ControlledRuleDescriptor {
 pub const CONTROLLED_SWAP_RULE_V1: ControlledRuleDescriptor = ControlledRuleDescriptor {
     id: RuleId::ControlledSwapInvolution,
     version: 1,
+    equivalence: EquivalenceKind::ExactOperator,
     theorem_ref: "Quosep.QProof.controlledSwapInvolutionRule_sound",
     circuit_context_theorem_ref: "Quosep.QProof.controlledSwapInvolutionRule_qci_context",
     precondition: "two adjacent controlled-SWAP operations with identical ordered targets and identical ordered positive/negative controls; targets distinct and controls disjoint from both targets",
