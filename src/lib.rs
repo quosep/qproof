@@ -17,6 +17,8 @@ pub enum RuleId {
     PhaseSSquareZ,
     HadamardInvolution,
     ControlledSwapInvolution,
+    CzInvolution,
+    SwapInvolution,
     RotationXInverse,
     RotationYInverse,
     RotationZInverse,
@@ -33,6 +35,8 @@ impl RuleId {
             Self::PhaseSSquareZ => "phase.s.square-z",
             Self::HadamardInvolution => "hadamard.involution",
             Self::ControlledSwapInvolution => "controlled-swap.involution",
+            Self::CzInvolution => "cz.involution",
+            Self::SwapInvolution => "swap.involution",
             Self::RotationXInverse => "rotation.rx.inverse",
             Self::RotationYInverse => "rotation.ry.inverse",
             Self::RotationZInverse => "rotation.rz.inverse",
@@ -72,6 +76,36 @@ pub struct ControlledRuleDescriptor {
     pub circuit_context_theorem_ref: &'static str,
     pub precondition: &'static str,
 }
+
+/// Structural descriptor for a two-qubit rule whose operands are not
+/// representable by the single-qubit GateSymbol pattern table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MultiQubitRuleDescriptor {
+    pub id: RuleId,
+    pub version: u32,
+    pub equivalence: EquivalenceKind,
+    pub theorem_ref: &'static str,
+    pub circuit_context_theorem_ref: &'static str,
+    pub precondition: &'static str,
+}
+
+pub const CZ_INVOLUTION_RULE_V1: MultiQubitRuleDescriptor = MultiQubitRuleDescriptor {
+    id: RuleId::CzInvolution,
+    version: 1,
+    equivalence: EquivalenceKind::ExactOperator,
+    theorem_ref: "Quosep.QProof.czInvolutionRule_sound",
+    circuit_context_theorem_ref: "Quosep.QProof.czInvolutionRule_qci_context",
+    precondition: "two adjacent CZ operations with the same ordered pair of distinct targets",
+};
+
+pub const SWAP_INVOLUTION_RULE_V1: MultiQubitRuleDescriptor = MultiQubitRuleDescriptor {
+    id: RuleId::SwapInvolution,
+    version: 1,
+    equivalence: EquivalenceKind::ExactOperator,
+    theorem_ref: "Quosep.QProof.swapInvolutionRule_sound",
+    circuit_context_theorem_ref: "Quosep.QProof.swapInvolutionRule_qci_context",
+    precondition: "two adjacent SWAP operations with the same ordered pair of distinct targets",
+};
 
 pub const CONTROLLED_SWAP_RULE_V1: ControlledRuleDescriptor = ControlledRuleDescriptor {
     id: RuleId::ControlledSwapInvolution,
@@ -382,6 +416,26 @@ mod tests {
             );
         }
         assert!(LEAN_RULES.contains("controlled-swap.involution"));
+    }
+
+    #[test]
+    fn multi_qubit_involution_rules_have_stable_theorem_metadata() {
+        for rule in [CZ_INVOLUTION_RULE_V1, SWAP_INVOLUTION_RULE_V1] {
+            assert_eq!(rule.version, 1);
+            assert_eq!(rule.equivalence, EquivalenceKind::ExactOperator);
+            assert!(rule.precondition.contains("distinct targets"));
+            for theorem in [rule.theorem_ref, rule.circuit_context_theorem_ref] {
+                let declaration = theorem.rsplit('.').next().unwrap();
+                assert!(
+                    LEAN_RULES.contains(&format!("theorem {declaration}")),
+                    "Lean declaration missing: {theorem}"
+                );
+            }
+        }
+        assert_eq!(CZ_INVOLUTION_RULE_V1.id.stable_name(), "cz.involution");
+        assert_eq!(SWAP_INVOLUTION_RULE_V1.id.stable_name(), "swap.involution");
+        assert!(LEAN_RULES.contains("=> \"cz.involution\""));
+        assert!(LEAN_RULES.contains("=> \"swap.involution\""));
     }
 
     #[test]
