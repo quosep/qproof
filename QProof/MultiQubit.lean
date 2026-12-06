@@ -17,7 +17,7 @@ theorem swapQubitBasis_involution {n : Nat} (basis : QubitBasis n)
   funext index
   by_cases hleft : index = left
   · subst index
-    simp [swapQubitBasis, distinct]
+    simp [swapQubitBasis, distinct, Ne.symm distinct]
   · by_cases hright : index = right
     · subst index
       simp [swapQubitBasis, Ne.symm distinct]
