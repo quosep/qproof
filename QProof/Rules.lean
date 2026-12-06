@@ -225,88 +225,88 @@ theorem phaseSAdjointInverseRule_qci_context_both_orders
 /-- Pauli X involution preserves every arbitrary quantum-state context. -/
 theorem pauliXRule_qci_embedded_context {n : Nat} (qubit : Fin n)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyEmbedded Matrix2.pauliX qubit
-      (applyEmbedded Matrix2.pauliX qubit (before initial))) =
+    after (applyEmbedded QciSingleQubitGate.X.operator qubit
+      (applyEmbedded QciSingleQubitGate.X.operator qubit (before initial))) =
     after (before initial) := by
   exact qciEmbeddedPair_context_rewrite qubit .X .X .I
-    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliX_sq)
+    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.X.operator_sq)
     before after initial
 
 /-- Pauli Y involution preserves every arbitrary quantum-state context. -/
 theorem pauliYRule_qci_embedded_context {n : Nat} (qubit : Fin n)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyEmbedded Matrix2.pauliY qubit
-      (applyEmbedded Matrix2.pauliY qubit (before initial))) =
+    after (applyEmbedded QciSingleQubitGate.Y.operator qubit
+      (applyEmbedded QciSingleQubitGate.Y.operator qubit (before initial))) =
     after (before initial) := by
   exact qciEmbeddedPair_context_rewrite qubit .Y .Y .I
-    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliY_sq)
+    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Y.operator_sq)
     before after initial
 
 /-- Pauli Z involution preserves every arbitrary quantum-state context. -/
 theorem pauliZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyEmbedded Matrix2.pauliZ qubit
-      (applyEmbedded Matrix2.pauliZ qubit (before initial))) =
+    after (applyEmbedded QciSingleQubitGate.Z.operator qubit
+      (applyEmbedded QciSingleQubitGate.Z.operator qubit (before initial))) =
     after (before initial) := by
   exact qciEmbeddedPair_context_rewrite qubit .Z .Z .I
-    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliZ_sq)
+    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Z.operator_sq)
     before after initial
 
 /-- Both S/Sdg inverse orders preserve every arbitrary quantum-state context. -/
 theorem phaseSAdjointInverseRule_qci_embedded_context_both_orders
     {n : Nat} (qubit : Fin n)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    (after (applyEmbedded Matrix2.phaseSdg qubit
-      (applyEmbedded Matrix2.phaseS qubit (before initial))) = after (before initial)) ∧
-    (after (applyEmbedded Matrix2.phaseS qubit
-      (applyEmbedded Matrix2.phaseSdg qubit (before initial))) = after (before initial)) := by
+    (after (applyEmbedded QciSingleQubitGate.Sdg.operator qubit
+      (applyEmbedded QciSingleQubitGate.S.operator qubit (before initial))) = after (before initial)) ∧
+    (after (applyEmbedded QciSingleQubitGate.S.operator qubit
+      (applyEmbedded QciSingleQubitGate.Sdg.operator qubit (before initial))) = after (before initial)) := by
   constructor
   · exact qciEmbeddedPair_context_rewrite qubit .S .Sdg .I
-      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseSdg_mul_phaseS)
+      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Sdg.operator_mul_phaseS)
       before after initial
   · exact qciEmbeddedPair_context_rewrite qubit .Sdg .S .I
-      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_mul_phaseSdg)
+      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.S.operator_mul_phaseSdg)
       before after initial
 
 /-- Both T/Tdg inverse orders preserve every arbitrary quantum-state context. -/
 theorem phaseTAdjointInverseRule_qci_embedded_context_both_orders
     {n : Nat} (qubit : Fin n)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    (after (applyEmbedded Matrix2.phaseTdg qubit
-      (applyEmbedded Matrix2.phaseT qubit (before initial))) = after (before initial)) ∧
-    (after (applyEmbedded Matrix2.phaseT qubit
-      (applyEmbedded Matrix2.phaseTdg qubit (before initial))) = after (before initial)) := by
+    (after (applyEmbedded QciSingleQubitGate.Tdg.operator qubit
+      (applyEmbedded QciSingleQubitGate.T.operator qubit (before initial))) = after (before initial)) ∧
+    (after (applyEmbedded QciSingleQubitGate.T.operator qubit
+      (applyEmbedded QciSingleQubitGate.Tdg.operator qubit (before initial))) = after (before initial)) := by
   constructor
   · exact qciEmbeddedPair_context_rewrite qubit .T .Tdg .I
-      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseTdg_mul_phaseT)
+      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Tdg.operator_mul_phaseT)
       before after initial
   · exact qciEmbeddedPair_context_rewrite qubit .Tdg .T .I
-      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseT_mul_phaseTdg)
+      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.T.operator_mul_phaseTdg)
       before after initial
 
 /-- S squared equals Z in every arbitrary quantum-state context. -/
 theorem phaseSSquareZRule_qci_embedded_context {n : Nat} (qubit : Fin n)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyEmbedded Matrix2.phaseS qubit
-      (applyEmbedded Matrix2.phaseS qubit (before initial))) =
-    after (applyEmbedded Matrix2.pauliZ qubit (before initial)) := by
+    after (applyEmbedded QciSingleQubitGate.S.operator qubit
+      (applyEmbedded QciSingleQubitGate.S.operator qubit (before initial))) =
+    after (applyEmbedded QciSingleQubitGate.Z.operator qubit (before initial)) := by
   have pairPreserved :
-      applyEmbedded Matrix2.phaseS qubit
-        (applyEmbedded Matrix2.phaseS qubit (before initial)) =
-      applyEmbedded Matrix2.pauliZ qubit (before initial) := by
+      applyEmbedded QciSingleQubitGate.S.operator qubit
+        (applyEmbedded QciSingleQubitGate.S.operator qubit (before initial)) =
+      applyEmbedded QciSingleQubitGate.Z.operator qubit (before initial) := by
     exact qciEmbeddedPair_context_rewrite qubit .S .S .Z
-      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_sq)
+      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.S.operator_sq)
       (fun state => state) (fun state => state) (before initial)
   exact congrArg after pairPreserved
 
 /-- Hadamard involution preserves every arbitrary quantum-state context. -/
 theorem hadamardInvolutionRule_qci_embedded_context {n : Nat} (qubit : Fin n)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyEmbedded Matrix2.hadamard qubit
-      (applyEmbedded Matrix2.hadamard qubit (before initial))) =
+    after (applyEmbedded QciSingleQubitGate.H.operator qubit
+      (applyEmbedded QciSingleQubitGate.H.operator qubit (before initial))) =
     after (before initial) := by
   exact qciEmbeddedPair_context_rewrite qubit .H .H .I
-    (by simpa [QciSingleQubitGate.operator] using Matrix2.hadamard_sq)
+    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.H.operator_sq)
     before after initial
 
 /-- Pauli X involution preserves arbitrary contexts with identical controls. -/
@@ -314,11 +314,11 @@ theorem pauliXRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyControlledEmbedded Matrix2.pauliX qubit controls
-      (applyControlledEmbedded Matrix2.pauliX qubit controls (before initial))) =
+    after (applyControlledEmbedded QciSingleQubitGate.X.operator qubit controls
+      (applyControlledEmbedded QciSingleQubitGate.X.operator qubit controls (before initial))) =
     after (before initial) := by
   exact qciControlledPair_context_rewrite qubit controls .X .X .I disjoint
-    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliX_sq)
+    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.X.operator_sq)
     before after initial
 
 /-- Pauli Y involution preserves arbitrary contexts with identical controls. -/
@@ -326,11 +326,11 @@ theorem pauliYRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyControlledEmbedded Matrix2.pauliY qubit controls
-      (applyControlledEmbedded Matrix2.pauliY qubit controls (before initial))) =
+    after (applyControlledEmbedded QciSingleQubitGate.Y.operator qubit controls
+      (applyControlledEmbedded QciSingleQubitGate.Y.operator qubit controls (before initial))) =
     after (before initial) := by
   exact qciControlledPair_context_rewrite qubit controls .Y .Y .I disjoint
-    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliY_sq)
+    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Y.operator_sq)
     before after initial
 
 /-- Pauli Z involution preserves arbitrary contexts with identical controls. -/
@@ -338,11 +338,11 @@ theorem pauliZRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyControlledEmbedded Matrix2.pauliZ qubit controls
-      (applyControlledEmbedded Matrix2.pauliZ qubit controls (before initial))) =
+    after (applyControlledEmbedded QciSingleQubitGate.Z.operator qubit controls
+      (applyControlledEmbedded QciSingleQubitGate.Z.operator qubit controls (before initial))) =
     after (before initial) := by
   exact qciControlledPair_context_rewrite qubit controls .Z .Z .I disjoint
-    (by simpa [QciSingleQubitGate.operator] using Matrix2.pauliZ_sq)
+    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Z.operator_sq)
     before after initial
 
 /-- Both S/Sdg inverse orders preserve arbitrary contexts with identical controls. -/
@@ -350,18 +350,18 @@ theorem phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders
     {n : Nat} (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    (after (applyControlledEmbedded Matrix2.phaseSdg qubit controls
-      (applyControlledEmbedded Matrix2.phaseS qubit controls (before initial))) =
+    (after (applyControlledEmbedded QciSingleQubitGate.Sdg.operator qubit controls
+      (applyControlledEmbedded QciSingleQubitGate.S.operator qubit controls (before initial))) =
       after (before initial)) ∧
-    (after (applyControlledEmbedded Matrix2.phaseS qubit controls
-      (applyControlledEmbedded Matrix2.phaseSdg qubit controls (before initial))) =
+    (after (applyControlledEmbedded QciSingleQubitGate.S.operator qubit controls
+      (applyControlledEmbedded QciSingleQubitGate.Sdg.operator qubit controls (before initial))) =
       after (before initial)) := by
   constructor
   · exact qciControlledPair_context_rewrite qubit controls .S .Sdg .I disjoint
-      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseSdg_mul_phaseS)
+      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Sdg.operator_mul_phaseS)
       before after initial
   · exact qciControlledPair_context_rewrite qubit controls .Sdg .S .I disjoint
-      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_mul_phaseSdg)
+      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.S.operator_mul_phaseSdg)
       before after initial
 
 /-- Both T/Tdg inverse orders preserve arbitrary contexts with identical controls. -/
@@ -369,18 +369,18 @@ theorem phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders
     {n : Nat} (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    (after (applyControlledEmbedded Matrix2.phaseTdg qubit controls
-      (applyControlledEmbedded Matrix2.phaseT qubit controls (before initial))) =
+    (after (applyControlledEmbedded QciSingleQubitGate.Tdg.operator qubit controls
+      (applyControlledEmbedded QciSingleQubitGate.T.operator qubit controls (before initial))) =
       after (before initial)) ∧
-    (after (applyControlledEmbedded Matrix2.phaseT qubit controls
-      (applyControlledEmbedded Matrix2.phaseTdg qubit controls (before initial))) =
+    (after (applyControlledEmbedded QciSingleQubitGate.T.operator qubit controls
+      (applyControlledEmbedded QciSingleQubitGate.Tdg.operator qubit controls (before initial))) =
       after (before initial)) := by
   constructor
   · exact qciControlledPair_context_rewrite qubit controls .T .Tdg .I disjoint
-      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseTdg_mul_phaseT)
+      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.Tdg.operator_mul_phaseT)
       before after initial
   · exact qciControlledPair_context_rewrite qubit controls .Tdg .T .I disjoint
-      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseT_mul_phaseTdg)
+      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.T.operator_mul_phaseTdg)
       before after initial
 
 /-- S squared equals Z in arbitrary contexts with identical controls. -/
@@ -388,15 +388,15 @@ theorem phaseSSquareZRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyControlledEmbedded Matrix2.phaseS qubit controls
-      (applyControlledEmbedded Matrix2.phaseS qubit controls (before initial))) =
-    after (applyControlledEmbedded Matrix2.pauliZ qubit controls (before initial)) := by
+    after (applyControlledEmbedded QciSingleQubitGate.S.operator qubit controls
+      (applyControlledEmbedded QciSingleQubitGate.S.operator qubit controls (before initial))) =
+    after (applyControlledEmbedded QciSingleQubitGate.Z.operator qubit controls (before initial)) := by
   have pairPreserved :
-      applyControlledEmbedded Matrix2.phaseS qubit controls
-        (applyControlledEmbedded Matrix2.phaseS qubit controls (before initial)) =
-      applyControlledEmbedded Matrix2.pauliZ qubit controls (before initial) := by
+      applyControlledEmbedded QciSingleQubitGate.S.operator qubit controls
+        (applyControlledEmbedded QciSingleQubitGate.S.operator qubit controls (before initial)) =
+      applyControlledEmbedded QciSingleQubitGate.Z.operator qubit controls (before initial) := by
     exact qciControlledPair_context_rewrite qubit controls .S .S .Z disjoint
-      (by simpa [QciSingleQubitGate.operator] using Matrix2.phaseS_sq)
+      (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.S.operator_sq)
       (fun state => state) (fun state => state) (before initial)
   exact congrArg after pairPreserved
 
@@ -405,11 +405,11 @@ theorem hadamardInvolutionRule_qci_controlled_embedded_context {n : Nat}
     (qubit : Fin n) (controls : List (QciControl n))
     (disjoint : ∀ control, control ∈ controls → control.1 ≠ qubit)
     (before after : QubitState n → QubitState n) (initial : QubitState n) :
-    after (applyControlledEmbedded Matrix2.hadamard qubit controls
-      (applyControlledEmbedded Matrix2.hadamard qubit controls (before initial))) =
+    after (applyControlledEmbedded QciSingleQubitGate.H.operator qubit controls
+      (applyControlledEmbedded QciSingleQubitGate.H.operator qubit controls (before initial))) =
     after (before initial) := by
   exact qciControlledPair_context_rewrite qubit controls .H .H .I disjoint
-    (by simpa [QciSingleQubitGate.operator] using Matrix2.hadamard_sq)
+    (by simpa [QciSingleQubitGate.operator] using QciSingleQubitGate.H.operator_sq)
     before after initial
 
 def ruleDescriptors : List RuleDescriptor :=
