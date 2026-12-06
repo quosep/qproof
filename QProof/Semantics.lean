@@ -133,11 +133,10 @@ theorem phaseTdg_mul_phaseT : mul phaseTdg phaseT = identity := by
   ext <;> simp [mul, phaseT, phaseTdg, identity, hphase]
 
 theorem complexI_square_term (s : ℝ) :
-    (Complex.I * Complex.ofReal s) *
-      (-(Complex.I * Complex.ofReal s)) = Complex.ofReal (s ^ 2) := by
+    -(Complex.I * Complex.ofReal s * (Complex.I * Complex.ofReal s)) =
+      Complex.ofReal (s ^ 2) := by
   calc
-    (Complex.I * Complex.ofReal s) *
-        (-(Complex.I * Complex.ofReal s)) =
+    -(Complex.I * Complex.ofReal s * (Complex.I * Complex.ofReal s)) =
       (-(Complex.I * Complex.I)) *
         (Complex.ofReal s * Complex.ofReal s) := by ring
     _ = Complex.ofReal (s ^ 2) := by
