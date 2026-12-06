@@ -13,6 +13,8 @@ inductive RuleId
   | phaseSSquareZ
   | hadamardInvolution
   | controlledSwapInvolution
+  | czInvolution
+  | swapInvolution
   | rotationXInverse
   | rotationYInverse
   | rotationZInverse
@@ -27,6 +29,8 @@ def RuleId.stableName : RuleId → String
   | .phaseSSquareZ => "phase.s.square-z"
   | .hadamardInvolution => "hadamard.involution"
   | .controlledSwapInvolution => "controlled-swap.involution"
+  | .czInvolution => "cz.involution"
+  | .swapInvolution => "swap.involution"
   | .rotationXInverse => "rotation.rx.inverse"
   | .rotationYInverse => "rotation.ry.inverse"
   | .rotationZInverse => "rotation.rz.inverse"
@@ -87,6 +91,28 @@ def rotationZInverseRule : RuleDescriptor :=
     "Quosep.QProof.rotationZInverseRule_qci_context_both_orders",
     "Quosep.QProof.rotationZInverseRule_qci_context_both_orders", True⟩
 
+/-- CZ and SWAP are multi-qubit rules with structural target
+preconditions, so they are kept separate from single-qubit patterns. -/
+structure MultiQubitRuleDescriptor where
+  id : RuleId
+  version : Nat
+  equivalence : EquivalenceKind
+  theoremRef : String
+  circuitContextTheoremRef : String
+  precondition : String
+
+def czInvolutionRule : MultiQubitRuleDescriptor :=
+  ⟨.czInvolution, 1, .exactOperator,
+    "Quosep.QProof.czInvolutionRule_sound",
+    "Quosep.QProof.czInvolutionRule_qci_context",
+    "two adjacent CZ operations with the same ordered pair of distinct targets"⟩
+
+def swapInvolutionRule : MultiQubitRuleDescriptor :=
+  ⟨.swapInvolution, 1, .exactOperator,
+    "Quosep.QProof.swapInvolutionRule_sound",
+    "Quosep.QProof.swapInvolutionRule_qci_context",
+    "two adjacent SWAP operations with the same ordered pair of distinct targets"⟩
+
 /-- Controlled-SWAP cancellation is a separate multi-qubit rule family.
 Its runtime preconditions are structural and cannot be represented by the
 single-qubit RuleDescriptor. -/
@@ -103,6 +129,38 @@ def controlledSwapInvolutionRule : ControlledRuleDescriptor :=
     "Quosep.QProof.controlledSwapInvolutionRule_sound",
     "Quosep.QProof.controlledSwapInvolutionRule_qci_context",
     "two adjacent controlled-SWAP operations with identical ordered targets and identical ordered positive/negative controls; targets distinct and controls disjoint from both targets"⟩
+
+/-- CZ is an exact involution. -/
+theorem czInvolutionRule_sound {n : Nat} (left right : Fin n)
+    (state : QubitState n) :
+    applyCZ left right (applyCZ left right state) = state :=
+  applyCZ_involution left right state
+
+/-- SWAP is an exact involution for distinct targets. -/
+theorem swapInvolutionRule_sound {n : Nat} (left right : Fin n)
+    (state : QubitState n) (distinct : left ≠ right) :
+    applySWAP left right (applySWAP left right state) = state :=
+  applySWAP_involution left right state distinct
+
+/-- CZ pair cancellation is valid in every surrounding circuit context. -/
+theorem czInvolutionRule_qci_context {n : Nat}
+    (left right : Fin n) (distinct : left ≠ right)
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
+    after (applyCZ left right (applyCZ left right (before initial))) =
+      after (before initial) := by
+  simpa [QciTwoQubitGate.apply] using
+    qciTwoQubitInvolution_context QciTwoQubitGate.Cz left right distinct
+      before after initial
+
+/-- SWAP pair cancellation is valid in every surrounding circuit context. -/
+theorem swapInvolutionRule_qci_context {n : Nat}
+    (left right : Fin n) (distinct : left ≠ right)
+    (before after : QubitState n → QubitState n) (initial : QubitState n) :
+    after (applySWAP left right (applySWAP left right (before initial))) =
+      after (before initial) := by
+  simpa [QciTwoQubitGate.apply] using
+    qciTwoQubitInvolution_context QciTwoQubitGate.Swap left right distinct
+      before after initial
 
 theorem pauliXRule_sound :
     ExactOperatorEq (Matrix2.mul Matrix2.pauliX Matrix2.pauliX) Matrix2.identity :=
