@@ -21,6 +21,12 @@ Stable rewrite identifiers, version 1 descriptors, theorem references, and the L
 
 `QProof/MultiQubit.lean` now defines QCI 1.0 CZ and SWAP over arbitrary-width computational-basis states. CZ applies the negative phase only to the `|11⟩` target state; SWAP exchanges the two target coordinates. Lean declarations prove both gates are self-inverse (with distinct SWAP targets), and the Rust catalog tests check the QCI gate/target mapping. The Lean build and axiom audit are pending in [CI run #83](https://github.com/quosep/qproof/actions/runs/47598281705). This does not yet cover controlled two-qubit gates or general tensor-product operators.
 
+
+## T and Tdg phase semantics
+
+The QCI single-qubit formal subset now includes T and Tdg with diagonal phases `exp(±iπ/4)`. QProof adds exact inverse identities in both operation orders, arbitrary-width embedded-context theorems, controlled-context theorems for identical positive/negative controls, and the versioned Rust catalog rule `phase.t.adjoint-inverse`. Rust formatting and catalog tests pass in [CI run #88](https://github.com/quosep/qproof/actions/runs/47598692092); Lean compilation and axiom audit are still running, so theorem verification is not yet claimed.
+
+
 ## Arbitrary-width semantics
 
 Computational-basis states are functions over `Fin n → Bool`. A 2×2 operator is applied at any selected qubit by summing over that bit's two possible input values. Verified lemmas cover exact-matrix congruence, the embedded identity action, embedded-operator composition, sequence concatenation, and lifting each v1 adjacent-pair rewrite through arbitrary preceding/following operations.
@@ -33,7 +39,7 @@ For controlled rewrites, the two adjacent gates must use the same target and ide
 
 The controlled semantics and six rule-specific controlled-context theorems passed Lean build and axiom audit in [run 47478814844](https://github.com/quosep/qproof/actions/runs/47478814844). The build compiled 6,378 Lake jobs. The audit explicitly prints the six new controlled-context theorem dependencies, all within the accepted axiom set.
 
-This is not a proof of arbitrary circuit equivalence. T/Tdg, arbitrary-angle rotations, controlled two-qubit gates, general tensor-product operators, measurement, reset, noise, and dynamic classical control remain outside this formalized subset.
+This is not a proof of arbitrary circuit equivalence. Arbitrary-angle rotations, controlled two-qubit gates, general tensor-product operators, measurement, reset, noise, and dynamic classical control remain outside this formalized subset.
 
 ## Toolchain and dependencies
 
