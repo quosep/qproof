@@ -132,7 +132,6 @@ theorem phaseTdg_mul_phaseT : mul phaseTdg phaseT = identity := by
     simp
   ext <;> simp [mul, phaseT, phaseTdg, identity, hphase]
 
-set_option maxHeartbeats 1000000 in
 theorem complexI_square_term (s : ℝ) :
     (Complex.I * Complex.ofReal s) *
       (-(Complex.I * Complex.ofReal s)) = Complex.ofReal (s ^ 2) := by
@@ -155,7 +154,7 @@ theorem rotationX_neg_mul (angle : ℝ) :
   have hsin : Real.sin (-angle / 2) = -Real.sin (angle / 2) := by
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
-    Real.sin_sq_add_cos_sq (angle / 2)
+    Real.cos_sq_add_sin_sq (angle / 2)
   refine Matrix2.extExplicit (mul (rotationX (-angle)) (rotationX angle)) identity ?_ ?_ ?_ ?_
   · change Complex.ofReal (Real.cos (-angle / 2)) *
       Complex.ofReal (Real.cos (angle / 2)) +
@@ -193,7 +192,7 @@ theorem rotationY_neg_mul (angle : ℝ) :
   have hsin : Real.sin (-angle / 2) = -Real.sin (angle / 2) := by
     rw [neg_div, Real.sin_neg]
   have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
-    Real.sin_sq_add_cos_sq (angle / 2)
+    Real.cos_sq_add_sin_sq (angle / 2)
   refine Matrix2.extExplicit (mul (rotationY (-angle)) (rotationY angle)) identity ?_ ?_ ?_ ?_
   · change Complex.ofReal (Real.cos (-angle / 2)) *
       Complex.ofReal (Real.cos (angle / 2)) +
