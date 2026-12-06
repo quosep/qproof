@@ -237,11 +237,11 @@ theorem rotationZ_neg_mul (angle : ℝ) :
   have h00 :
       -(((-angle / 2 : ℝ) : ℂ)) * Complex.I +
         -(((angle / 2 : ℝ) : ℂ)) * Complex.I = 0 := by
-    ring_nf
+    ring_nf_nf
   have h11 :
       (((-angle / 2 : ℝ) : ℂ)) * Complex.I +
         (((angle / 2 : ℝ) : ℂ)) * Complex.I = 0 := by
-    ring_nf
+    ring_nf_nf
   refine Matrix2.extExplicit (mul (rotationZ (-angle)) (rotationZ angle)) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add, h00]
@@ -257,17 +257,17 @@ theorem rotationZ_mul_neg (angle : ℝ) :
   have h00 :
       -(((angle / 2 : ℝ) : ℂ)) * Complex.I +
         -(((-angle / 2 : ℝ) : ℂ)) * Complex.I = 0 := by
-    ring_nf
+    ring_nf_nf
   have h11 :
       (((angle / 2 : ℝ) : ℂ)) * Complex.I +
         (((-angle / 2 : ℝ) : ℂ)) * Complex.I = 0 := by
-    ring_nf
+    ring_nf_nf
   refine Matrix2.extExplicit (mul (rotationZ angle) (rotationZ (-angle))) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add, h00]
     simp
-  · rfl
-  · rfl
+  · simp [mul, rotationZ, identity]
+  · simp [mul, rotationZ, identity]
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add, h11]
     simp
