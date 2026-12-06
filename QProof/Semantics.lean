@@ -141,15 +141,12 @@ theorem complexI_square_term (s : ℝ) :
         (Complex.ofReal s * Complex.ofReal s) := by ring
     _ = Complex.ofReal (s ^ 2) := by
       simp [Complex.I_mul_I]
-      rw [← Complex.ofReal_mul]
-      congr 1
-      ring
+      exact (Complex.ofReal_pow s 2).symm
 
 theorem complexOfReal_square (s : ℝ) :
     Complex.ofReal s * Complex.ofReal s = Complex.ofReal (s ^ 2) := by
-  rw [← Complex.ofReal_mul]
-  congr 1
-  ring
+  simpa only [pow_two] using (Complex.ofReal_pow s 2)
+
 
 theorem rotationX_neg_mul (angle : ℝ) :
     mul (rotationX (-angle)) (rotationX angle) = identity := by
@@ -194,9 +191,10 @@ theorem rotationX_neg_mul (angle : ℝ) :
     rw [← Complex.ofReal_add, add_comm, htrig]
     simp
 
+set_option maxHeartbeats 1000000 in
 theorem rotationX_mul_neg (angle : ℝ) :
     mul (rotationX angle) (rotationX (-angle)) = identity := by
-  exact rotationX_neg_mul (-angle)
+  simpa only [neg_neg] using rotationX_neg_mul (-angle)
 
 theorem rotationY_neg_mul (angle : ℝ) :
     mul (rotationY (-angle)) (rotationY angle) = identity := by
@@ -204,8 +202,9 @@ theorem rotationY_neg_mul (angle : ℝ) :
     rw [neg_div, Real.cos_neg]
   have hsin : Real.sin (-angle / 2) = -Real.sin (angle / 2) := by
     rw [neg_div, Real.sin_neg]
-  have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 :=
-    Real.cos_sq_add_sin_sq (angle / 2)
+  have htrig : Real.cos (angle / 2) ^ 2 + Real.sin (angle / 2) ^ 2 = 1 := by
+    rw [add_comm]
+    exact Real.sin_sq_add_cos_sq (angle / 2)
   refine Matrix2.extExplicit (mul (rotationY (-angle)) (rotationY angle)) identity ?_ ?_ ?_ ?_
   · change Complex.ofReal (Real.cos (-angle / 2)) *
       Complex.ofReal (Real.cos (angle / 2)) +
@@ -240,30 +239,31 @@ theorem rotationY_neg_mul (angle : ℝ) :
     rw [← Complex.ofReal_add, add_comm, htrig]
     simp
 
+set_option maxHeartbeats 1000000 in
 theorem rotationY_mul_neg (angle : ℝ) :
     mul (rotationY angle) (rotationY (-angle)) = identity := by
-  exact rotationY_neg_mul (-angle)
+  simpa only [neg_neg] using rotationY_neg_mul (-angle)
 
 theorem rotationZ_neg_mul (angle : ℝ) :
     mul (rotationZ (-angle)) (rotationZ angle) = identity := by
-  have hneg : (↑(-angle) : ℂ) = -↑angle := Complex.ofReal_neg angle
   refine Matrix2.extExplicit (mul (rotationZ (-angle)) (rotationZ angle)) identity ?_ ?_ ?_ ?_
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add]
     convert Complex.exp_zero using 1
-    rw [hneg]
-    ring
+    rw [Complex.ofReal_neg]
+    ring_nf
   · simp [mul, rotationZ, identity]
   · simp [mul, rotationZ, identity]
   · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
     rw [← Complex.exp_add]
     convert Complex.exp_zero using 1
-    rw [hneg]
-    ring
+    rw [Complex.ofReal_neg]
+    ring_nf
 
+set_option maxHeartbeats 1000000 in
 theorem rotationZ_mul_neg (angle : ℝ) :
     mul (rotationZ angle) (rotationZ (-angle)) = identity := by
-  exact rotationZ_neg_mul (-angle)
+  simpa only [neg_neg] using rotationZ_neg_mul (-angle)
 
 theorem hadamardScaled_mul_self (coefficient : ℂ) :
     mul (hadamardScaled coefficient) (hadamardScaled coefficient) =
