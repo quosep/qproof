@@ -106,6 +106,7 @@ pub fn matches_controlled_swap_pair(
     })
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EquivalenceKind {
     ExactOperator,
     UpToGlobalPhase,
