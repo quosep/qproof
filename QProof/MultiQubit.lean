@@ -167,12 +167,12 @@ theorem qciControlledSWAP_pair_cancellation_context {n : Nat}
     applyQciControlledSWAPSequence
       (before ++ [operation, operation] ++ after) initial =
     applyQciControlledSWAPSequence (before ++ after) initial := by
-  have pairCancels :
-      applyQciControlledSWAPSequence [operation, operation]
-        (applyQciControlledSWAPSequence before initial) =
-      applyQciControlledSWAPSequence before initial := by
-    simp [applyQciControlledSWAPSequence, applyQciControlledSWAPOperation,
-      applyControlledSWAP_involution]
+  have pairCancels (state : QubitState n) :
+      applyQciControlledSWAPSequence [operation, operation] state = state := by
+    change applyQciControlledSWAPOperation operation
+      (applyQciControlledSWAPOperation operation state) = state
+    exact applyControlledSWAP_involution operation.left operation.right
+      operation.controls state operation.distinct operation.disjoint
   calc
     applyQciControlledSWAPSequence
         (before ++ [operation, operation] ++ after) initial =
