@@ -321,7 +321,10 @@ mod tests {
             QciGate::Sdg => GateSymbol::Sdg,
             QciGate::T => GateSymbol::T,
             QciGate::Tdg => GateSymbol::Tdg,
-            QciGate::Rx | QciGate::Ry | QciGate::Rz | QciGate::Cz | QciGate::Swap => return None,
+            QciGate::Rx => GateSymbol::Rx,
+            QciGate::Ry => GateSymbol::Ry,
+            QciGate::Rz => GateSymbol::Rz,
+            QciGate::Cz | QciGate::Swap => return None,
         })
     }
 
