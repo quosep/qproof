@@ -260,10 +260,22 @@ theorem rotationZ_neg_mul (angle : ℝ) :
     rw [Complex.ofReal_neg]
     ring_nf
 
-set_option maxHeartbeats 1000000 in
 theorem rotationZ_mul_neg (angle : ℝ) :
     mul (rotationZ angle) (rotationZ (-angle)) = identity := by
-  simpa only [neg_neg] using rotationZ_neg_mul (-angle)
+  have hneg : (↑(-angle) : ℂ) = -↑angle := Complex.ofReal_neg angle
+  refine Matrix2.extExplicit (mul (rotationZ angle) (rotationZ (-angle))) identity ?_ ?_ ?_ ?_
+  · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
+    rw [← Complex.exp_add]
+    convert Complex.exp_zero using 1
+    rw [Complex.ofReal_neg]
+    ring_nf
+  · simp [mul, rotationZ, identity]
+  · simp [mul, rotationZ, identity]
+  · simp only [mul, rotationZ, identity, zero_mul, mul_zero, add_zero]
+    rw [← Complex.exp_add]
+    convert Complex.exp_zero using 1
+    rw [Complex.ofReal_neg]
+    ring_nf
 
 theorem hadamardScaled_mul_self (coefficient : ℂ) :
     mul (hadamardScaled coefficient) (hadamardScaled coefficient) =
