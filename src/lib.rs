@@ -233,8 +233,9 @@ pub fn match_pattern(
 /// The canonical QProof rule catalog for this crate release.
 ///
 /// Update this table only alongside the matching Lean declarations and
-/// successful Lean build + axiom audit. Changing a rule's preconditions or
-/// equivalence strength requires a new rule version.
+/// successful Lean build + axiom audit. Changes to public rule semantics or
+/// preconditions are governed by this component's SemVer. Stable RuleIds are
+/// identifiers, not independently versioned rules.
 pub const RULES: &[RuleDescriptor] = &[
     RuleDescriptor {
         id: RuleId::PauliXInvolution,
