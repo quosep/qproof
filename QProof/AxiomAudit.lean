@@ -2,7 +2,7 @@ import QProof.Rules
 import QProof.MultiQubit
 
 /-!
-This module intentionally prints the axioms used by the public v1 theorem set.
+This module intentionally prints the axioms used by the public theorem set in the current QProof release.
 Review this output when changing imports, tactics, or the Lean toolchain.
 The CI action additionally enforces the project's allowed axiom set.
 -/
