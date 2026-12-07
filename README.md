@@ -16,11 +16,11 @@ The formal library includes:
 - Controlled one-qubit gates with positive/negative controls.
 - CZ, SWAP, and controlled-SWAP semantics over arbitrary-width registers, including context-preserving cancellation theorems for repeated CZ/SWAP pairs.
 
-Stable rule IDs, versioned descriptors, theorem references, structural preconditions, and equivalence kinds are exported by the runtime-free Rust crate `quosep-qproof-catalog`. It has no Lean/Mathlib runtime dependency. CI checks the exported theorem names against the Lean source, while the Lean job kernel-checks the proof declarations and axiom audit.
+Stable rule IDs, theorem references, structural preconditions, and equivalence kinds are exported by the runtime-free Rust crate `quosep-qproof-catalog`. It has no Lean/Mathlib runtime dependency. CI checks the exported theorem names against the Lean source, while the Lean job kernel-checks the proof declarations and axiom audit.
 
 ## Multi-qubit rewrite rules
 
-The catalog exports `cz.involution` and `swap.involution` v1. Both rules require adjacent operations with the same ordered, distinct target pair. Their Lean context theorems lift cancellation through arbitrary preceding and following state transformations. Controlled-SWAP remains a separate rule with the additional control/target disjointness precondition.
+The catalog exports `cz.involution` and `swap.involution`; their compatibility is governed by QProof's SemVer. Both rules require adjacent operations with the same ordered, distinct target pair. Their Lean context theorems lift cancellation through arbitrary preceding and following state transformations. Controlled-SWAP remains a separate rule with the additional control/target disjointness precondition.
 
 ## Parameterized rotation semantics
 
