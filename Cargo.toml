@@ -1,8 +1,8 @@
 [package]
 name = "quosep-qproof-catalog"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
-description = "Versioned Rust catalog of Lean-checked Quosep QProof rules"
+description = "Rust catalog of Lean-checked Quosep QProof rules"
 license = "Apache-2.0"
 
 [lib]
