@@ -4,7 +4,7 @@ QProof is Quosep's algorithm-independent formal verification foundation. It cont
 
 ## Verified scope
 
-The current Lean build, axiom audit, and Rust catalog checks passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47773672520). The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
+The current Lean build, axiom audit, and Rust catalog checks passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47779319946). The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
 
 The formal library includes:
 
