@@ -463,9 +463,7 @@ mod tests {
     fn catalog_has_unique_stable_ids() {
         for (index, rule) in RULES.iter().enumerate() {
             assert!(!rule.id.stable_name().is_empty());
-            assert!(RULES[index + 1..]
-                .iter()
-                .all(|other| other.id != rule.id));
+            assert!(RULES[index + 1..].iter().all(|other| other.id != rule.id));
         }
     }
 
