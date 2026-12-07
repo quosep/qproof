@@ -1,4 +1,4 @@
-//! Runtime-free Rust export of the versioned rule catalog defined by QProof.
+//! Runtime-free Rust export of the QProof SemVer-governed rule catalog.
 //!
 //! The Lean declarations remain the proof authority. This crate exposes stable
 //! identifiers and theorem metadata to Rust consumers without linking Lean or
@@ -72,7 +72,6 @@ pub struct RulePattern {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ControlledRuleDescriptor {
     pub id: RuleId,
-    pub version: u32,
     pub equivalence: EquivalenceKind,
     pub theorem_ref: &'static str,
     pub circuit_context_theorem_ref: &'static str,
@@ -84,25 +83,22 @@ pub struct ControlledRuleDescriptor {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MultiQubitRuleDescriptor {
     pub id: RuleId,
-    pub version: u32,
     pub equivalence: EquivalenceKind,
     pub theorem_ref: &'static str,
     pub circuit_context_theorem_ref: &'static str,
     pub precondition: &'static str,
 }
 
-pub const CZ_INVOLUTION_RULE_V1: MultiQubitRuleDescriptor = MultiQubitRuleDescriptor {
+pub const CZ_INVOLUTION_RULE: MultiQubitRuleDescriptor = MultiQubitRuleDescriptor {
     id: RuleId::CzInvolution,
-    version: 1,
     equivalence: EquivalenceKind::ExactOperator,
     theorem_ref: "Quosep.QProof.czInvolutionRule_sound",
     circuit_context_theorem_ref: "Quosep.QProof.czInvolutionRule_qci_context",
     precondition: "two adjacent CZ operations with the same ordered pair of distinct targets",
 };
 
-pub const SWAP_INVOLUTION_RULE_V1: MultiQubitRuleDescriptor = MultiQubitRuleDescriptor {
+pub const SWAP_INVOLUTION_RULE: MultiQubitRuleDescriptor = MultiQubitRuleDescriptor {
     id: RuleId::SwapInvolution,
-    version: 1,
     equivalence: EquivalenceKind::ExactOperator,
     theorem_ref: "Quosep.QProof.swapInvolutionRule_sound",
     circuit_context_theorem_ref: "Quosep.QProof.swapInvolutionRule_qci_context",
@@ -113,26 +109,23 @@ pub const SWAP_INVOLUTION_RULE_V1: MultiQubitRuleDescriptor = MultiQubitRuleDesc
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ParameterizedRuleDescriptor {
     pub id: RuleId,
-    pub version: u32,
     pub equivalence: EquivalenceKind,
     pub theorem_ref: &'static str,
     pub circuit_context_theorem_ref: &'static str,
     pub precondition: &'static str,
 }
 
-pub const ROTATION_Z_COMPOSITION_RULE_V1: ParameterizedRuleDescriptor =
+pub const ROTATION_Z_COMPOSITION_RULE: ParameterizedRuleDescriptor =
     ParameterizedRuleDescriptor {
         id: RuleId::RotationZCompose,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.rotationZComposeRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.rotationZComposeRule_qci_context",
         precondition: "adjacent Rz gates on the same target with identical ordered controls; replace angles a and b with a+b",
     };
 
-pub const CONTROLLED_SWAP_RULE_V1: ControlledRuleDescriptor = ControlledRuleDescriptor {
+pub const CONTROLLED_SWAP_RULE: ControlledRuleDescriptor = ControlledRuleDescriptor {
     id: RuleId::ControlledSwapInvolution,
-    version: 1,
     equivalence: EquivalenceKind::ExactOperator,
     theorem_ref: "Quosep.QProof.controlledSwapInvolutionRule_sound",
     circuit_context_theorem_ref: "Quosep.QProof.controlledSwapInvolutionRule_qci_context",
@@ -148,7 +141,6 @@ pub enum EquivalenceKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RuleDescriptor {
     pub id: RuleId,
-    pub version: u32,
     pub equivalence: EquivalenceKind,
     pub theorem_ref: &'static str,
     pub circuit_context_theorem_ref: &'static str,
@@ -158,7 +150,7 @@ pub struct RuleDescriptor {
 }
 
 /// Semantic version of the exported catalog schema and rule set.
-pub const CATALOG_REVISION: &str = "qproof-catalog-v2";
+pub const QPROOF_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 const XX: &[RulePattern] = &[RulePattern {
     left: GateSymbol::X,
@@ -225,12 +217,12 @@ const HH: &[RulePattern] = &[RulePattern {
     replacement: GateSymbol::I,
 }];
 
-/// Finds a canonical v1 rewrite pattern by ordered gate symbols.
+/// Finds a canonical rewrite pattern by ordered gate symbols.
 pub fn match_pattern(
     left: GateSymbol,
     right: GateSymbol,
 ) -> Option<(&'static RuleDescriptor, GateSymbol)> {
-    RULES_V1.iter().find_map(|rule| {
+    RULES.iter().find_map(|rule| {
         rule.patterns
             .iter()
             .find(|pattern| pattern.left == left && pattern.right == right)
@@ -238,15 +230,14 @@ pub fn match_pattern(
     })
 }
 
-/// The canonical, ordered QProof v1 rule catalog.
+/// The canonical QProof rule catalog for this crate release.
 ///
 /// Update this table only alongside the matching Lean declarations and
 /// successful Lean build + axiom audit. Changing a rule's preconditions or
 /// equivalence strength requires a new rule version.
-pub const RULES_V1: &[RuleDescriptor] = &[
+pub const RULES: &[RuleDescriptor] = &[
     RuleDescriptor {
         id: RuleId::PauliXInvolution,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.pauliXRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.pauliXRule_qci_embedded_context",
@@ -257,7 +248,6 @@ pub const RULES_V1: &[RuleDescriptor] = &[
     },
     RuleDescriptor {
         id: RuleId::PauliYInvolution,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.pauliYRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.pauliYRule_qci_embedded_context",
@@ -268,7 +258,6 @@ pub const RULES_V1: &[RuleDescriptor] = &[
     },
     RuleDescriptor {
         id: RuleId::PauliZInvolution,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.pauliZRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.pauliZRule_qci_embedded_context",
@@ -279,7 +268,6 @@ pub const RULES_V1: &[RuleDescriptor] = &[
     },
     RuleDescriptor {
         id: RuleId::PhaseSAdjointInverse,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.phaseSAdjointInverseRule_sound",
         circuit_context_theorem_ref:
@@ -292,7 +280,6 @@ pub const RULES_V1: &[RuleDescriptor] = &[
     },
     RuleDescriptor {
         id: RuleId::PhaseTAdjointInverse,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.phaseTAdjointInverseRule_sound",
         circuit_context_theorem_ref:
@@ -305,7 +292,6 @@ pub const RULES_V1: &[RuleDescriptor] = &[
     },
     RuleDescriptor {
         id: RuleId::PhaseSSquareZ,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.phaseSSquareZRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.phaseSSquareZRule_qci_embedded_context",
@@ -316,7 +302,6 @@ pub const RULES_V1: &[RuleDescriptor] = &[
     },
     RuleDescriptor {
         id: RuleId::HadamardInvolution,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.hadamardInvolutionRule_sound",
         circuit_context_theorem_ref: "Quosep.QProof.hadamardInvolutionRule_qci_embedded_context",
@@ -328,7 +313,6 @@ pub const RULES_V1: &[RuleDescriptor] = &[
 
     RuleDescriptor {
         id: RuleId::RotationXInverse,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.rotationXInverseRule_sound_both_orders",
         circuit_context_theorem_ref: "Quosep.QProof.rotationXInverseRule_qci_context_both_orders",
@@ -338,7 +322,6 @@ pub const RULES_V1: &[RuleDescriptor] = &[
     },
     RuleDescriptor {
         id: RuleId::RotationYInverse,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.rotationYInverseRule_sound_both_orders",
         circuit_context_theorem_ref: "Quosep.QProof.rotationYInverseRule_qci_context_both_orders",
@@ -348,7 +331,6 @@ pub const RULES_V1: &[RuleDescriptor] = &[
     },
     RuleDescriptor {
         id: RuleId::RotationZInverse,
-        version: 1,
         equivalence: EquivalenceKind::ExactOperator,
         theorem_ref: "Quosep.QProof.rotationZInverseRule_sound_both_orders",
         circuit_context_theorem_ref: "Quosep.QProof.rotationZInverseRule_qci_context_both_orders",
@@ -419,9 +401,8 @@ mod tests {
 
     #[test]
     fn parameterized_rotation_composition_has_stable_theorem_metadata() {
-        let rule = ROTATION_Z_COMPOSITION_RULE_V1;
+        let rule = ROTATION_Z_COMPOSITION_RULE;
         assert_eq!(rule.id.stable_name(), "rotation.rz.compose");
-        assert_eq!(rule.version, 1);
         assert_eq!(rule.equivalence, EquivalenceKind::ExactOperator);
         assert!(rule.precondition.contains("a+b"));
         for theorem in [rule.theorem_ref, rule.circuit_context_theorem_ref] {
@@ -433,23 +414,22 @@ mod tests {
         }
         assert!(LEAN_SEMANTICS.contains("theorem rotationZ_add"));
         assert!(LEAN_RULES.contains("=> \"rotation.rz.compose\""));
-        assert_eq!(CATALOG_REVISION, "qproof-catalog-v2");
+        assert_eq!(QPROOF_VERSION, "qproof-catalog-v2");
     }
 
     #[test]
     fn controlled_swap_rule_has_stable_theorem_metadata() {
         assert_eq!(
-            CONTROLLED_SWAP_RULE_V1.id.stable_name(),
+            CONTROLLED_SWAP_RULE.id.stable_name(),
             "controlled-swap.involution"
         );
-        assert_eq!(CONTROLLED_SWAP_RULE_V1.version, 1);
         assert_eq!(
-            CONTROLLED_SWAP_RULE_V1.equivalence,
+            CONTROLLED_SWAP_RULE.equivalence,
             EquivalenceKind::ExactOperator
         );
         for theorem in [
-            CONTROLLED_SWAP_RULE_V1.theorem_ref,
-            CONTROLLED_SWAP_RULE_V1.circuit_context_theorem_ref,
+            CONTROLLED_SWAP_RULE.theorem_ref,
+            CONTROLLED_SWAP_RULE.circuit_context_theorem_ref,
         ] {
             let declaration = theorem.rsplit('.').next().unwrap();
             assert!(
@@ -462,8 +442,7 @@ mod tests {
 
     #[test]
     fn multi_qubit_involution_rules_have_stable_theorem_metadata() {
-        for rule in [CZ_INVOLUTION_RULE_V1, SWAP_INVOLUTION_RULE_V1] {
-            assert_eq!(rule.version, 1);
+        for rule in [CZ_INVOLUTION_RULE, SWAP_INVOLUTION_RULE] {
             assert_eq!(rule.equivalence, EquivalenceKind::ExactOperator);
             assert!(rule.precondition.contains("distinct targets"));
             for theorem in [rule.theorem_ref, rule.circuit_context_theorem_ref] {
@@ -474,39 +453,36 @@ mod tests {
                 );
             }
         }
-        assert_eq!(CZ_INVOLUTION_RULE_V1.id.stable_name(), "cz.involution");
-        assert_eq!(SWAP_INVOLUTION_RULE_V1.id.stable_name(), "swap.involution");
+        assert_eq!(CZ_INVOLUTION_RULE.id.stable_name(), "cz.involution");
+        assert_eq!(SWAP_INVOLUTION_RULE.id.stable_name(), "swap.involution");
         assert!(LEAN_RULES.contains("=> \"cz.involution\""));
         assert!(LEAN_RULES.contains("=> \"swap.involution\""));
     }
 
     #[test]
-    fn catalog_has_unique_stable_ids_and_rule_versions() {
-        for (index, rule) in RULES_V1.iter().enumerate() {
-            assert_eq!(rule.version, 1);
+    fn catalog_has_unique_stable_ids() {
+        for (index, rule) in RULES.iter().enumerate() {
             assert!(!rule.id.stable_name().is_empty());
-            assert!(RULES_V1[index + 1..]
+            assert!(RULES[index + 1..]
                 .iter()
                 .all(|other| other.id != rule.id));
         }
     }
 
     #[test]
-    fn stable_rule_ids_and_versions_match_the_lean_catalog() {
-        assert!(LEAN_RULES.contains("def RuleId.version (_ : RuleId) : Nat := 1"));
-        for rule in RULES_V1 {
+    fn stable_rule_ids_match_the_lean_catalog() {
+        for rule in RULES {
             assert!(
                 LEAN_RULES.contains(&format!("=> \"{}\"", rule.id.stable_name())),
                 "Lean stable RuleId mapping missing: {}",
                 rule.id.stable_name()
             );
-            assert_eq!(rule.version, 1);
         }
     }
 
     #[test]
     fn every_exported_theorem_reference_exists_in_lean_source() {
-        for rule in RULES_V1 {
+        for rule in RULES {
             for theorem in [
                 rule.theorem_ref,
                 rule.circuit_context_theorem_ref,
@@ -628,7 +604,7 @@ mod tests {
 
     #[test]
     fn v1_rules_are_exact_operator_equalities() {
-        assert_eq!(RULES_V1.len(), 10);
+        assert_eq!(RULES.len(), 10);
         assert_eq!(
             match_pattern(GateSymbol::Sdg, GateSymbol::S).unwrap().1,
             GateSymbol::I
@@ -646,7 +622,7 @@ mod tests {
             GateSymbol::I
         );
         assert!(match_pattern(GateSymbol::X, GateSymbol::Y).is_none());
-        assert!(RULES_V1
+        assert!(RULES
             .iter()
             .all(|rule| rule.equivalence == EquivalenceKind::ExactOperator));
     }
