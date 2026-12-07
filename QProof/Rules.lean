@@ -153,7 +153,7 @@ theorem rotationZComposeRule_sound (left right : ℝ) :
     ExactOperatorEq
       (Matrix2.mul (Matrix2.rotationZ right) (Matrix2.rotationZ left))
       (Matrix2.rotationZ (left + right)) := by
-  simpa [add_comm] using Matrix2.rotationZ_add right left
+  simpa [ExactOperatorEq, add_comm] using Matrix2.rotationZ_add right left
 
 /-- Rz composition is valid under arbitrary surrounding QCI state transformations. -/
 theorem rotationZComposeRule_qci_context {n : Nat}
