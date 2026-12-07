@@ -44,7 +44,6 @@ deriving DecidableEq, Repr
 
 structure RuleDescriptor where
   id : RuleId
-  version : Nat
   equivalence : EquivalenceKind
   theoremRef : String
   circuitContextTheoremRef : String
@@ -52,40 +51,40 @@ structure RuleDescriptor where
   precondition : Prop
 
 def pauliXRule : RuleDescriptor :=
-  ⟨.pauliXInvolution, 1, .exactOperator, "Quosep.QProof.pauliXRule_sound", "Quosep.QProof.pauliXRule_qci_embedded_context", "Quosep.QProof.pauliXRule_qci_controlled_embedded_context", True⟩
+  ⟨.pauliXInvolution, .exactOperator, "Quosep.QProof.pauliXRule_sound", "Quosep.QProof.pauliXRule_qci_embedded_context", "Quosep.QProof.pauliXRule_qci_controlled_embedded_context", True⟩
 
 def pauliYRule : RuleDescriptor :=
-  ⟨.pauliYInvolution, 1, .exactOperator, "Quosep.QProof.pauliYRule_sound", "Quosep.QProof.pauliYRule_qci_embedded_context", "Quosep.QProof.pauliYRule_qci_controlled_embedded_context", True⟩
+  ⟨.pauliYInvolution, .exactOperator, "Quosep.QProof.pauliYRule_sound", "Quosep.QProof.pauliYRule_qci_embedded_context", "Quosep.QProof.pauliYRule_qci_controlled_embedded_context", True⟩
 
 def pauliZRule : RuleDescriptor :=
-  ⟨.pauliZInvolution, 1, .exactOperator, "Quosep.QProof.pauliZRule_sound", "Quosep.QProof.pauliZRule_qci_embedded_context", "Quosep.QProof.pauliZRule_qci_controlled_embedded_context", True⟩
+  ⟨.pauliZInvolution, .exactOperator, "Quosep.QProof.pauliZRule_sound", "Quosep.QProof.pauliZRule_qci_embedded_context", "Quosep.QProof.pauliZRule_qci_controlled_embedded_context", True⟩
 
 def phaseSAdjointInverseRule : RuleDescriptor :=
-  ⟨.phaseSAdjointInverse, 1, .exactOperator, "Quosep.QProof.phaseSAdjointInverseRule_sound", "Quosep.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders", "Quosep.QProof.phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders", True⟩
+  ⟨.phaseSAdjointInverse, .exactOperator, "Quosep.QProof.phaseSAdjointInverseRule_sound", "Quosep.QProof.phaseSAdjointInverseRule_qci_embedded_context_both_orders", "Quosep.QProof.phaseSAdjointInverseRule_qci_controlled_embedded_context_both_orders", True⟩
 
 def phaseTAdjointInverseRule : RuleDescriptor :=
-  ⟨.phaseTAdjointInverse, 1, .exactOperator, "Quosep.QProof.phaseTAdjointInverseRule_sound", "Quosep.QProof.phaseTAdjointInverseRule_qci_embedded_context_both_orders", "Quosep.QProof.phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders", True⟩
+  ⟨.phaseTAdjointInverse, .exactOperator, "Quosep.QProof.phaseTAdjointInverseRule_sound", "Quosep.QProof.phaseTAdjointInverseRule_qci_embedded_context_both_orders", "Quosep.QProof.phaseTAdjointInverseRule_qci_controlled_embedded_context_both_orders", True⟩
 
 def phaseSSquareZRule : RuleDescriptor :=
-  ⟨.phaseSSquareZ, 1, .exactOperator, "Quosep.QProof.phaseSSquareZRule_sound", "Quosep.QProof.phaseSSquareZRule_qci_embedded_context", "Quosep.QProof.phaseSSquareZRule_qci_controlled_embedded_context", True⟩
+  ⟨.phaseSSquareZ, .exactOperator, "Quosep.QProof.phaseSSquareZRule_sound", "Quosep.QProof.phaseSSquareZRule_qci_embedded_context", "Quosep.QProof.phaseSSquareZRule_qci_controlled_embedded_context", True⟩
 
 def hadamardInvolutionRule : RuleDescriptor :=
-  ⟨.hadamardInvolution, 1, .exactOperator, "Quosep.QProof.hadamardInvolutionRule_sound", "Quosep.QProof.hadamardInvolutionRule_qci_embedded_context", "Quosep.QProof.hadamardInvolutionRule_qci_controlled_embedded_context", True⟩
+  ⟨.hadamardInvolution, .exactOperator, "Quosep.QProof.hadamardInvolutionRule_sound", "Quosep.QProof.hadamardInvolutionRule_qci_embedded_context", "Quosep.QProof.hadamardInvolutionRule_qci_controlled_embedded_context", True⟩
 
 def rotationXInverseRule : RuleDescriptor :=
-  ⟨.rotationXInverse, 1, .exactOperator,
+  ⟨.rotationXInverse, .exactOperator,
     "Quosep.QProof.rotationXInverseRule_sound_both_orders",
     "Quosep.QProof.rotationXInverseRule_qci_context_both_orders",
     "Quosep.QProof.rotationXInverseRule_qci_context_both_orders", True⟩
 
 def rotationYInverseRule : RuleDescriptor :=
-  ⟨.rotationYInverse, 1, .exactOperator,
+  ⟨.rotationYInverse, .exactOperator,
     "Quosep.QProof.rotationYInverseRule_sound_both_orders",
     "Quosep.QProof.rotationYInverseRule_qci_context_both_orders",
     "Quosep.QProof.rotationYInverseRule_qci_context_both_orders", True⟩
 
 def rotationZInverseRule : RuleDescriptor :=
-  ⟨.rotationZInverse, 1, .exactOperator,
+  ⟨.rotationZInverse, .exactOperator,
     "Quosep.QProof.rotationZInverseRule_sound_both_orders",
     "Quosep.QProof.rotationZInverseRule_qci_context_both_orders",
     "Quosep.QProof.rotationZInverseRule_qci_context_both_orders", True⟩
@@ -94,14 +93,13 @@ def rotationZInverseRule : RuleDescriptor :=
 therefore do not fit the fixed two-symbol pattern table. -/
 structure ParameterizedRuleDescriptor where
   id : RuleId
-  version : Nat
   equivalence : EquivalenceKind
   theoremRef : String
   circuitContextTheoremRef : String
   precondition : String
 
 def rotationZCompositionRule : ParameterizedRuleDescriptor :=
-  ⟨.rotationZCompose, 1, .exactOperator,
+  ⟨.rotationZCompose, .exactOperator,
     "Quosep.QProof.rotationZComposeRule_sound",
     "Quosep.QProof.rotationZComposeRule_qci_context",
     "adjacent Rz gates on the same target with identical ordered controls; replace angles a and b with a+b"⟩
@@ -110,20 +108,19 @@ def rotationZCompositionRule : ParameterizedRuleDescriptor :=
 preconditions, so they are kept separate from single-qubit patterns. -/
 structure MultiQubitRuleDescriptor where
   id : RuleId
-  version : Nat
   equivalence : EquivalenceKind
   theoremRef : String
   circuitContextTheoremRef : String
   precondition : String
 
 def czInvolutionRule : MultiQubitRuleDescriptor :=
-  ⟨.czInvolution, 1, .exactOperator,
+  ⟨.czInvolution, .exactOperator,
     "Quosep.QProof.czInvolutionRule_sound",
     "Quosep.QProof.czInvolutionRule_qci_context",
     "two adjacent CZ operations with the same ordered pair of distinct targets"⟩
 
 def swapInvolutionRule : MultiQubitRuleDescriptor :=
-  ⟨.swapInvolution, 1, .exactOperator,
+  ⟨.swapInvolution, .exactOperator,
     "Quosep.QProof.swapInvolutionRule_sound",
     "Quosep.QProof.swapInvolutionRule_qci_context",
     "two adjacent SWAP operations with the same ordered pair of distinct targets"⟩
@@ -133,14 +130,13 @@ Its runtime preconditions are structural and cannot be represented by the
 single-qubit RuleDescriptor. -/
 structure ControlledRuleDescriptor where
   id : RuleId
-  version : Nat
   equivalence : EquivalenceKind
   theoremRef : String
   circuitContextTheoremRef : String
   precondition : String
 
 def controlledSwapInvolutionRule : ControlledRuleDescriptor :=
-  ⟨.controlledSwapInvolution, 1, .exactOperator,
+  ⟨.controlledSwapInvolution, .exactOperator,
     "Quosep.QProof.controlledSwapInvolutionRule_sound",
     "Quosep.QProof.controlledSwapInvolutionRule_qci_context",
     "two adjacent controlled-SWAP operations with identical ordered targets and identical ordered positive/negative controls; targets distinct and controls disjoint from both targets"⟩
