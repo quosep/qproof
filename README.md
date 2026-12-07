@@ -4,13 +4,13 @@ QProof is Quosep's algorithm-independent formal verification foundation. It cont
 
 ## Verified scope
 
-The current Lean build, axiom audit, and Rust catalog checks passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47617686212). The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
+The current Lean build, axiom audit, and Rust catalog checks passed in [QProof CI](https://github.com/quosep/qproof/actions/runs/47773672520). The accepted axiom set remains `propext`, `Classical.choice`, and `Quot.sound`.
 
 The formal library includes:
 
 - Pauli X/Y/Z involutions.
 - S/Sdg and T/Tdg inverse pairs in both operation orders.
-- S squared equals Z and Hadamard squared equals identity.
+- $S^2=Z$ and $H^2=I$.
 - Parameterized Rx/Ry/Rz inverse pairs for arbitrary real angles, in both operation orders.
 - Arbitrary-width embeddings over computational-basis states.
 - Controlled one-qubit gates with positive/negative controls.
@@ -24,37 +24,37 @@ The catalog exports `cz.involution` and `swap.involution` v1. Both rules require
 
 ## Parameterized rotation semantics
 
-QProof defines the standard single-qubit rotations for a real angle θ:
+QProof defines the standard single-qubit rotations for a real angle $\theta$:
 
-- Rx(θ) = [[cos(θ/2), -i sin(θ/2)], [-i sin(θ/2), cos(θ/2)]]
-- Ry(θ) = [[cos(θ/2), -sin(θ/2)], [sin(θ/2), cos(θ/2)]]
-- Rz(θ) = diag(exp(-iθ/2), exp(iθ/2))
+- $R_x(\theta)=\begin{bmatrix}\cos(\theta/2)&-i\sin(\theta/2)\\-i\sin(\theta/2)&\cos(\theta/2)\end{bmatrix}$
+- $R_y(\theta)=\begin{bmatrix}\cos(\theta/2)&-\sin(\theta/2)\\\sin(\theta/2)&\cos(\theta/2)\end{bmatrix}$
+- $R_z(\theta)=\operatorname{diag}(e^{-i\theta/2},e^{i\theta/2})$
 
 For each axis, QProof proves both orders of the exact inverse identity:
 
-`Raxis(-θ) Raxis(θ) = I` and `Raxis(θ) Raxis(-θ) = I`.
+$R_{\mathrm{axis}}(-\theta)R_{\mathrm{axis}}(\theta)=I$ and $R_{\mathrm{axis}}(\theta)R_{\mathrm{axis}}(-\theta)=I$.
 
 The corresponding arbitrary-width and controlled-context theorems lift these local identities through arbitrary preceding and following quantum-state transformations. The theorem is over real angles; it does not assume a particular surrounding gate language.
 
 The Rust consumer bridge to QCI is deliberately strict. A candidate must have the same rotation axis, target, and identical ordered controls; both parameters must be finite `AngleF64Rad` values, and the second binary64 value must equal the exact IEEE-754 negation of the first. No approximate-angle tolerance is used. The finite binary64 value is interpreted as its exact binary-rational real value for this precondition; the Lean theorem itself does not model floating-point trigonometric evaluation. QSim's numerical statevector checks remain an independent implementation-level validation.
 
-The catalog exports `rotation.rx.inverse`, `rotation.ry.inverse`, and `rotation.rz.inverse` v1, plus the parameterized `rotation.rz.compose` v1 rule. The latter proves exact real-angle addition for adjacent Rz operations on the same target with identical ordered controls: `Rz(b) Rz(a) = Rz(a+b)`. The theorem is lifted through arbitrary preceding/following state transformations. The composition rule is intentionally separate from the fixed two-gate pattern table because its replacement parameter is computed from both source parameters. QOpt has not yet integrated this composition rule; until then, its runtime candidate generation continues to use the established exact-opposite inverse rules only.
+The catalog exports `rotation.rx.inverse`, `rotation.ry.inverse`, and `rotation.rz.inverse` v1, plus the parameterized `rotation.rz.compose` v1 rule. The latter proves exact real-angle addition for adjacent Rz operations on the same target with identical ordered controls: $R_z(\beta)R_z(\alpha)=R_z(\alpha+\beta)$. The theorem is lifted through arbitrary preceding/following state transformations. The composition rule is intentionally separate from the fixed two-gate pattern table because its replacement parameter is computed from both source parameters. QOpt has not yet integrated this composition rule; until then, its runtime candidate generation continues to use the established exact-opposite inverse rules only.
 
 ## Arbitrary-width and context semantics
 
-Computational-basis states are functions over `Fin n → Bool`. A 2×2 operator is embedded at any selected qubit. QProof proves exact matrix congruence, embedded identity action, embedded-operator composition, and rule-specific lifting through arbitrary prefix/suffix state transformations.
+Computational-basis states are functions over `Fin n → Bool`. A $2\times2$ operator is embedded at any selected qubit. QProof proves exact matrix congruence, embedded identity action, embedded-operator composition, and rule-specific lifting through arbitrary prefix/suffix state transformations.
 
 The local rewrite rules remain narrowly specified: gate axis/type, target, control ordering/polarity, parameters, and operation order are checked by the consumer. The mathematical context theorem itself is generic. QOpt and QShrink conservatively bridge it to QCI only for validated unitary-only circuits: gate operations, no measurement/reset/barrier, no classical bits, and no feature declarations. QCI validation supplies index bounds and parameter validity.
 
 ## Two-qubit and controlled-SWAP semantics
 
-`QProof/MultiQubit.lean` defines QCI 1.0 CZ and SWAP over arbitrary-width computational-basis states. CZ applies a negative phase only to the `|11⟩` target state; SWAP exchanges two distinct target coordinates. Lean proves both gates self-inverse.
+`QProof/MultiQubit.lean` defines QCI 1.0 CZ and SWAP over arbitrary-width computational-basis states. CZ applies a negative phase only to the $|11\rangle$ target state; SWAP exchanges two distinct target coordinates. Lean proves both gates self-inverse.
 
 The controlled-SWAP involution theorem covers identical controlled-SWAP operations with distinct targets and any positive/negative controls disjoint from both targets. Its QCI context theorem lifts the identity through arbitrary preceding and following state transformations. QOpt and QShrink require identical ordered target pairs and identical ordered controls, and use the same unitary-only QCI context restriction.
 
 ## Phase-gate semantics
 
-T and Tdg use diagonal phases `exp(±iπ/4)`. QProof proves both inverse orders, arbitrary-width embedded-context theorems, and controlled-context theorems for identical positive/negative controls. The S/Sdg rule also covers both operation orders.
+T and Tdg use diagonal phases $e^{\pm i\pi/4}$. QProof proves both inverse orders, arbitrary-width embedded-context theorems, and controlled-context theorems for identical positive/negative controls. The S/Sdg rule also covers both operation orders.
 
 ## Limitations
 
