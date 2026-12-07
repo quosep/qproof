@@ -414,7 +414,7 @@ mod tests {
         }
         assert!(LEAN_SEMANTICS.contains("theorem rotationZ_add"));
         assert!(LEAN_RULES.contains("=> \"rotation.rz.compose\""));
-        assert_eq!(QPROOF_VERSION, "qproof-catalog-v2");
+        assert_eq!(QPROOF_VERSION, env!("CARGO_PKG_VERSION"));
     }
 
     #[test]
