@@ -149,7 +149,7 @@ pub struct RuleDescriptor {
     pub patterns: &'static [RulePattern],
 }
 
-/// Semantic version of the exported catalog schema and rule set.
+/// Semantic version of the QProof component and its public proof catalog.
 pub const QPROOF_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 const XX: &[RulePattern] = &[RulePattern {
