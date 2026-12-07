@@ -37,9 +37,6 @@ def RuleId.stableName : RuleId → String
   | .rotationZInverse => "rotation.rz.inverse"
   | .rotationZCompose => "rotation.rz.compose"
 
-/-- Rule versions are independent of Lean declaration names. -/
-def RuleId.version (_ : RuleId) : Nat := 1
-
 inductive EquivalenceKind
   | exactOperator
   | upToGlobalPhase
