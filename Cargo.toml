@@ -3,10 +3,11 @@ name = "quosep-qproof-catalog"
 version = "0.3.0"
 edition = "2021"
 description = "Rust catalog of Lean-checked Quosep QProof rules"
+repository = "https://github.com/quosep/qproof"
 license = "Apache-2.0"
 
 [lib]
 path = "src/lib.rs"
 
 [dev-dependencies]
-quosep-qci = { git = "https://github.com/quosep/qci", rev = "31eeebd29d24e749f08ff4d49d131dfb54da0ba7", default-features = false }
+quosep-qci = { version = "0.4.0", git = "https://github.com/quosep/qci", rev = "31eeebd29d24e749f08ff4d49d131dfb54da0ba7", default-features = false }
