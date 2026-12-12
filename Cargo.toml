@@ -12,4 +12,4 @@ keywords = ["quantum", "formal-verification", "proof-catalog", "quosep"]
 path = "src/lib.rs"
 
 [dev-dependencies]
-quosep-qci = { version = "0.4.0", git = "https://github.com/quosep/qci", rev = "31eeebd29d24e749f08ff4d49d131dfb54da0ba7", default-features = false }
+quosep-qci = { git = "https://github.com/quosep/qci", rev = "31eeebd29d24e749f08ff4d49d131dfb54da0ba7", default-features = false }
